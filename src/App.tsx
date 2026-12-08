@@ -4,9 +4,11 @@ import { onWsChanged } from './lib/events';
 import { api } from './lib/ipc';
 import { bumpDocs, flushAll, getState, navigate, setState, useAppState } from './lib/store';
 import { ACCENTS, SIDEBAR_STYLES, getTheme, setTheme, useTheme, type ThemeMode } from './lib/theme';
+import { remindDue, synced } from './lib/notify';
 import { views } from './routes';
 import { Icon } from './ui';
 import DashboardView from './views/DashboardView';
+import Notices from './views/Notices';
 import Sidebar, { createUntitled } from './views/Sidebar';
 
 async function boot() {
@@ -143,7 +145,8 @@ export default function App() {
     window.addEventListener('blur', onBlur);
     const unlisten = [
       // a burst of file events (git checkout, sync client) refreshes the views once, not per file
-      onWsChanged(() => {
+      onWsChanged((cs) => {
+        synced(cs);
         clearTimeout(wsTimer);
         wsTimer = setTimeout(bumpDocs, 250);
       }),
@@ -164,6 +167,14 @@ export default function App() {
   useEffect(() => {
     if (!workspace) return setState({ recoveryCount: 0 });
     api.recoveryList().then((l) => setState({ recoveryCount: l.length }), () => {});
+    // deadline reminders: shortly after opening, then every 30 minutes while the app runs (each item once a day)
+    const remind = () => void remindDue().catch(() => {});
+    const first = setTimeout(remind, 3000);
+    const every = setInterval(remind, 30 * 60_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(every);
+    };
   }, [workspace]);
 
   if (!workspace) return <views.welcome route={{ name: 'welcome' }} />;
@@ -192,6 +203,7 @@ export default function App() {
           <kbd>⌘K</kbd>
         </button>
         <div className="topbar-spacer" />
+        <Notices />
         <ThemeSwitcher />
         <button type="button" className="btn-primary" onClick={() => void createUntitled().catch(() => {})}>
           <Icon name="plus" />

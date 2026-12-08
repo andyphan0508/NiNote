@@ -1383,3 +1383,20 @@ button.tl-bar.cont-r { border-top-right-radius: 2px; border-bottom-right-radius:
 .home-remind-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .home-remind .btn-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .view-loading { padding: 24px; }
+
+/* top-bar notices */
+.notice-bell { position: relative; }
+.notice-dot { position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px;
+  background: var(--ds-icon-danger, #e5484d); color: #fff; font-size: 10px; line-height: 15px; font-weight: 600; text-align: center; }
+.notice-pop { width: 340px; padding: 8px; }
+.notice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 8px; font-size: 12px; }
+.notice-list { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow: auto; }
+.notice { display: flex; gap: 8px; align-items: flex-start; padding: 8px 6px; border-radius: 8px; }
+.notice:hover { background: var(--ds-bg-neutral-subtle-hovered, rgba(0,0,0,.04)); }
+.notice > svg { flex: none; margin-top: 2px; color: var(--ds-text-subtle); }
+.notice-remind > svg { color: var(--ds-icon-warning); }
+.notice-error > svg { color: var(--ds-icon-danger, #e5484d); }
+.notice-text { display: flex; flex-direction: column; gap: 2px; text-align: left; color: var(--ds-text); height: auto; padding: 0; font-weight: 400; white-space: normal; }
+.notice-text:disabled { cursor: default; opacity: 1; }
+.notice-empty { padding: 12px 6px; margin: 0; }
+.notice-clear { width: 100%; justify-content: center; margin-top: 4px; }
