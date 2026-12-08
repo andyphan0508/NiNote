@@ -1376,3 +1376,10 @@ button.tl-bar.cont-r { border-top-right-radius: 2px; border-bottom-right-radius:
   flex: none; font-size: 10.5px; font-weight: 650; padding: 1px 6px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.22); font-variant-numeric: tabular-nums;
 }
+
+/* dashboard: deadline reminder strip */
+.home-remind { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 16px; border-radius: 10px;
+  background: var(--ds-bg-warning, #fff7d6); color: var(--ds-text-warning, #7f5f01); }
+.home-remind-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
+.home-remind .btn-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view-loading { padding: 24px; }

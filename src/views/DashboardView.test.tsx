@@ -38,7 +38,7 @@ describe('DashboardView', () => {
       doc_recent: () => [],
     });
     render(<DashboardView />);
-    expect(await screen.findByText('Trễ hạn')).toBeTruthy();
+    expect((await screen.findAllByText('Trễ hạn')).length).toBe(2); // bucket + reminder strip
     expect(screen.queryByText('Đã xong')).toBeNull();
     expect(screen.getByRole('region', { name: 'Quá hạn' }).textContent).toContain('Trễ hạn');
     expect(screen.getByRole('region', { name: 'Hôm nay' }).textContent).toContain('Làm hôm nay');
@@ -46,6 +46,36 @@ describe('DashboardView', () => {
     expect(screen.getByRole('list', { name: 'Tồn đọng theo dự án' }).textContent).toContain('2 việc · 1 đang làm · 1 quá hạn');
     fireEvent.click(screen.getByLabelText('Chuyển trạng thái Trễ hạn'));
     await waitFor(() => expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 1, update: expect.objectContaining({ status: 'doing' }) })));
+  });
+
+  it('note deadlines join the buckets and the reminder strip; "Tạo báo cáo" saves a report note', async () => {
+    const create = vi.fn((a: { path: string }) => ({ id: 9, path: a.path, title: 'r', size: 1, mtimeMs: 0 }));
+    const meta = (id: number, title: string) => ({ id, path: `Alpha/${title}.md`, title, icon: null, size: 1, mtimeMs: 0 });
+    mockCommands({
+      task_list: () => [task(1, 'Trễ hạn', day(-2))],
+      project_list: () => [project],
+      doc_recent: () => [],
+      doc_heads: () => [
+        { meta: meta(5, 'Hợp đồng'), head: `---\nHạn: ${day(0)}\nTrạng thái: Đang làm\n---` },
+        { meta: meta(6, 'Đã ký'), head: `---\nHạn: ${day(0)}\nTrạng thái: Hoàn thành\n---` },
+        { meta: meta(7, 'Nhật ký'), head: `---\nNgày tạo: ${day(-3)}\n---` },
+      ],
+      doc_list: () => [{ ...meta(8, 'x'), path: `Báo cáo công việc ${day(0)}.md` }],
+      doc_create: create,
+    });
+    render(<DashboardView />);
+    const today = await screen.findByRole('region', { name: 'Hôm nay' });
+    expect(today.textContent).toContain('Hợp đồng');
+    expect(document.body.textContent).not.toContain('Đã ký');
+    expect(document.body.textContent).not.toContain('Nhật ký');
+    expect(screen.getByRole('complementary', { name: 'Nhắc hạn' }).textContent).toContain('1 quá hạn · 1 đến hạn hôm nay');
+    fireEvent.click(screen.getByText('Tạo báo cáo'));
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    const arg = (create.mock.calls[0] as unknown as [{ path: string; content: string }])[0];
+    expect(arg.path).toBe(`Báo cáo công việc ${day(0)} 2.md`);
+    expect(arg.content).toContain('## Quá hạn (1)\n\n- [ ] Trễ hạn — Alpha · hạn');
+    expect(arg.content).toContain('| Alpha | 2 | 1 | 1 |');
+    expect(getState().route).toEqual({ name: 'doc', id: 9 });
   });
 
   it('empty state', async () => {
