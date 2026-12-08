@@ -22,7 +22,7 @@ const d: Record<string, string> = {
   'hạn {day}': 'due {day}',
   'ghi chú': 'note',
   'Theo dự án': 'By project',
-  'Dự án': 'Project',
+  'Dự án': 'Projects',
   'Chưa xong': 'Open',
   'Quá hạn': 'Overdue',
   'Không': 'None',

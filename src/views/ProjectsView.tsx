@@ -91,8 +91,8 @@ export default function ProjectsView(_props: { route: Extract<Route, { name: 'pr
                     <button
                       type="button"
                       className="icon-btn"
-                      title={p.status === 'active' ? t('Lưu trữ') : t('Khôi phục')}
-                      aria-label={`${p.status === 'active' ? t('Lưu trữ') : t('Khôi phục')} ${p.name}`}
+                      title={p.status === 'active' ? t('Lưu trữ') : t('Bỏ lưu trữ')}
+                      aria-label={`${p.status === 'active' ? t('Lưu trữ') : t('Bỏ lưu trữ')} ${p.name}`}
                       onClick={() =>
                         void run(() => api.projectUpdate(p.id, { name: p.name, description: p.description, status: p.status === 'active' ? 'archived' : 'active' }))
                       }
