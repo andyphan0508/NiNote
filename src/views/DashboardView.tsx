@@ -100,7 +100,7 @@ export default function DashboardView() {
 
   const tiles: [string, number, string, string][] = [
     ['Đang làm', tasks.filter((t) => t.status === 'doing').length, 'info', 'Việc bạn đang xử lý'],
-    ['Còn tồn đọng', tasks.length, 'neutral', 'Chưa hoàn thành'],
+    ['Còn tồn đọng', items.length, 'neutral', 'Việc + ghi chú chưa xong'],
     ['Quá hạn', groups.get('overdue')!.length, 'danger', 'Việc + ghi chú có hạn'],
     ['Hôm nay', groups.get('today')!.length, 'warning', 'Đến hạn hôm nay'],
     ['7 ngày tới', groups.get('week')!.length, 'info', 'Sắp đến hạn'],

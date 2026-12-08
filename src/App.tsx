@@ -1,15 +1,15 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { onWsChanged } from './lib/events';
-import { api } from './lib/ipc';
-import { bumpDocs, flushAll, getState, navigate, setState, useAppState } from './lib/store';
+import { api, isCmdError } from './lib/ipc';
+import { bumpDocs, flushAll, getState, navigate, setState, useAppState, type Route } from './lib/store';
 import { ACCENTS, SIDEBAR_STYLES, getTheme, setTheme, useTheme, type ThemeMode } from './lib/theme';
-import { remindDue, synced } from './lib/notify';
+import { notice, remindDue, synced } from './lib/notify';
 import { views } from './routes';
 import { Icon } from './ui';
 import DashboardView from './views/DashboardView';
 import Notices from './views/Notices';
-import Sidebar, { createUntitled } from './views/Sidebar';
+import Sidebar, { createDatabaseNote, createUntitled } from './views/Sidebar';
 
 async function boot() {
   try {
@@ -20,6 +20,65 @@ async function boot() {
   } catch {
     // stay on Welcome
   }
+}
+
+/** Folder of the note being viewed ('' elsewhere): ⌘N creates the new note next to it. */
+async function currentDir(): Promise<string> {
+  const r = getState().route;
+  if (r.name !== 'doc') return '';
+  const p = (await api.docList()).find((d) => d.id === r.id)?.path ?? '';
+  return p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
+}
+const report = (e: unknown) => notice({ kind: 'error', text: `Không tạo được: ${isCmdError(e) ? e.message : String(e)}` });
+export const newNoteHere = () => void currentDir().then(createUntitled).catch(report);
+export const newDatabaseHere = () => void currentDir().then(createDatabaseNote).catch(report);
+
+/** Keyboard shortcuts (also listed in the "Tạo" menu so they can be discovered). */
+const SHORTCUTS: [string, string][] = [
+  ['⌘N', 'Ghi chú mới (cùng thư mục)'],
+  ['⇧⌘N', 'Bảng database mới'],
+  ['⌘S', 'Lưu ngay'],
+  ['⌘K', 'Tìm kiếm'],
+  ['⌘1 / 2 / 3', 'Trang chủ / Việc cần làm / Lịch'],
+  ['⌘\\', 'Ẩn / hiện thanh bên'],
+];
+
+export function CreateMenu() {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => !wrap.current?.contains(e.target as Node) && setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', down);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('mousedown', down);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open]);
+  const pick = (f: () => void) => () => {
+    setOpen(false);
+    f();
+  };
+  return (
+    <div ref={wrap} className="theme-wrap">
+      <button type="button" className="btn-primary" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Icon name="plus" />
+        Tạo
+      </button>
+      {open && (
+        <div role="menu" aria-label="Tạo mới" className="theme-popup create-menu">
+          <button role="menuitem" type="button" onClick={pick(newNoteHere)}><Icon name="file" />Ghi chú mới<kbd>⌘N</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(newDatabaseHere)}><Icon name="project" />Bảng database<kbd>⇧⌘N</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(() => navigate({ name: 'calendar' }))}><Icon name="calendar" />Đặt lịch / deadline</button>
+          <div className="create-keys" aria-label="Phím tắt">
+            {SHORTCUTS.map(([k, l]) => <div key={k}><kbd>{k}</kbd><span>{l}</span></div>)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 const MODES: [ThemeMode, string][] = [
@@ -130,14 +189,19 @@ export default function App() {
 
   useEffect(() => {
     void boot();
+    const GO: Record<string, Route> = { '1': { name: 'dashboard' }, '2': { name: 'tasks' }, '3': { name: 'calendar' } };
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        if (getState().workspace) navigate({ name: 'search' });
-      } else if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
-        e.preventDefault();
-        setTheme({ sidebarCollapsed: !getTheme().sidebarCollapsed });
-      }
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      const ws = !!getState().workspace;
+      if (k === '\\') setTheme({ sidebarCollapsed: !getTheme().sidebarCollapsed });
+      else if (k === 's') void flushAll();
+      else if (!ws) return;
+      else if (k === 'k') navigate({ name: 'search' });
+      else if (k === 'n') (e.shiftKey ? newDatabaseHere : newNoteHere)();
+      else if (GO[k] && !e.shiftKey) navigate(GO[k]);
+      else return;
+      e.preventDefault();
     };
     const onBlur = () => void flushAll();
     let wsTimer: ReturnType<typeof setTimeout> | undefined;
@@ -205,10 +269,7 @@ export default function App() {
         <div className="topbar-spacer" />
         <Notices />
         <ThemeSwitcher />
-        <button type="button" className="btn-primary" onClick={() => void createUntitled().catch(() => {})}>
-          <Icon name="plus" />
-          Tạo
-        </button>
+        <CreateMenu />
       </header>
       <Sidebar />
       <main className="main">

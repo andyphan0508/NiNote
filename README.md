@@ -61,6 +61,10 @@
 
 | Phím tắt | Chức năng |
 | --- | --- |
+| `⌘N` / `Ctrl+N` | Ghi chú mới (cùng thư mục với ghi chú đang mở) |
+| `⇧⌘N` / `Ctrl+Shift+N` | Bảng database mới |
+| `⌘S` / `Ctrl+S` | Lưu ngay (bình thường đã tự lưu) |
+| `⌘1` / `⌘2` / `⌘3` | Trang chủ / Việc cần làm / Lịch |
 | `⌘K` / `Ctrl+K` | Mở tìm kiếm nhanh (hỗ trợ tiếng Việt không dấu) |
 | `⌘\` / `Ctrl+\` | Ẩn / hiện thanh bên (Sidebar) |
 | `/` | Mở menu chèn khối trong trình soạn thảo |
