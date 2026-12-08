@@ -56,7 +56,7 @@ jobs:
           workspaces: '. -> target'
 
       - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --config.minimum-release-age=0
 
       - name: Build and upload Tauri release
         uses: tauri-apps/tauri-action@v0
