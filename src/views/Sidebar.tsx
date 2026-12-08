@@ -7,6 +7,7 @@ import type { Route } from '../lib/store';
 import type { DocMeta, Project } from '../lib/types';
 import { Icon, type IconName } from '../ui';
 import { pins, usePins } from '../lib/pins';
+import { errText, t, tk } from '../lib/i18n';
 
 interface Node { name: string; path: string; dirs: Map<string, Node>; docs: DocMeta[] }
 
@@ -39,19 +40,19 @@ function loadCollapsed(): Record<string, boolean> {
 
 const base = (p: string) => p.split('/').pop() ?? p;
 const NAV: [string, IconName, Route][] = [
-  ['Trang chủ', 'home', { name: 'dashboard' }],
-  ['Lịch làm việc', 'calendar', { name: 'calendar' }],
-  ['Đồ thị ghi chú', 'graph', { name: 'graph' }],
-  ['Tìm kiếm', 'search', { name: 'search' }],
-  ['Việc cần làm', 'tasks', { name: 'tasks' }],
-  ['Dự án', 'project', { name: 'projects' }],
-  ['Bộ sưu tập', 'collection', { name: 'collections' }],
+  [tk('Trang chủ'), 'home', { name: 'dashboard' }],
+  [tk('Lịch làm việc'), 'calendar', { name: 'calendar' }],
+  [tk('Đồ thị ghi chú'), 'graph', { name: 'graph' }],
+  [tk('Tìm kiếm'), 'search', { name: 'search' }],
+  [tk('Việc cần làm'), 'tasks', { name: 'tasks' }],
+  [tk('Dự án'), 'project', { name: 'projects' }],
+  [tk('Bộ sưu tập'), 'collection', { name: 'collections' }],
 ];
 
 /** Create a ready-to-use Notion-style Database note with an inline table block. */
 export async function createDatabaseNote(dir = '') {
   for (let i = 1; ; i++) {
-    const title = i === 1 ? 'Bảng ghi chú' : `Bảng ghi chú ${i}`;
+    const title = i === 1 ? t('Bảng ghi chú') : `${t('Bảng ghi chú')} ${i}`;
     const path = (dir ? `${dir}/` : '') + `${title}.md`;
     const folder = encFolder(title);
     const content = `---\nicon: 🗂️\n---\n<div data-db="${folder}" data-view="table"></div>\n`;
@@ -75,7 +76,7 @@ export async function createUntitled(dir = '') {
 /** Create "Không tiêu đề[ N].md" in `dir` with the first free name. */
 export async function newNote(dir = '', content = '') {
   for (let i = 1; ; i++) {
-    const path = (dir ? `${dir}/` : '') + (i === 1 ? 'Không tiêu đề.md' : `Không tiêu đề ${i}.md`);
+    const path = (dir ? `${dir}/` : '') + (i === 1 ? `${t('Không tiêu đề')}.md` : `${t('Không tiêu đề')} ${i}.md`);
     try {
       const meta = await api.docCreate(path, content);
       bumpDocs();
@@ -106,7 +107,7 @@ export default function Sidebar() {
   const noticeTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    api.docList().then(setDocs, (e) => setError(isCmdError(e) ? e.message : String(e)));
+    api.docList().then(setDocs, (e) => setError(errText(e)));
     api.folderList().then(setFolders, () => setFolders([]));
     api.projectList().then(setProjects, () => setProjects([]));
   }, [docsVersion]);
@@ -138,7 +139,7 @@ export default function Sidebar() {
     try {
       await fn();
     } catch (e) {
-      setError(isCmdError(e) ? e.message : String(e));
+      setError(errText(e));
     }
   }
 
@@ -187,10 +188,10 @@ export default function Sidebar() {
       const synced = await syncDocProject(id, dir, projects);
       bumpDocs();
       if (synced.project) {
-        const taskNote = synced.syncedTasks > 0 ? ` · đồng bộ ${synced.syncedTasks} công việc` : '';
-        flashNotice(`Đã gán dự án "${synced.project.name}"${taskNote}`);
+        const taskNote = synced.syncedTasks > 0 ? ` · ${t('đồng bộ {n} công việc', { n: synced.syncedTasks })}` : '';
+        flashNotice(t('Đã gán dự án "{name}"', { name: synced.project.name }) + taskNote);
       } else if (dir === '') {
-        flashNotice('Đã đưa ghi chú ra ngoài dự án');
+        flashNotice(t('Đã đưa ghi chú ra ngoài dự án'));
       }
     });
 
@@ -229,13 +230,13 @@ export default function Sidebar() {
         <li key={d.id}>
           <form className="tree-rename" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
             <input
-              aria-label="Đường dẫn mới" autoFocus value={renaming.path}
+              aria-label={t('Đường dẫn mới')} autoFocus value={renaming.path}
               onChange={(e) => setRenaming({ id: d.id, path: e.target.value })}
               onKeyDown={(e) => e.key === 'Escape' && setRenaming(null)}
             />
             <div className="btn-group">
-              <button type="submit" className="btn-primary">Lưu</button>
-              <button type="button" className="btn-subtle" onClick={() => setRenaming(null)}>Huỷ</button>
+              <button type="submit" className="btn-primary">{t('Lưu')}</button>
+              <button type="button" className="btn-subtle" onClick={() => setRenaming(null)}>{t('Huỷ')}</button>
             </div>
           </form>
         </li>
@@ -258,18 +259,18 @@ export default function Sidebar() {
             <span>{name}</span>
           </button>
           <div className={`tree-actions${deleting === d.id ? ' is-open' : ''}`}>
-            <button className="icon-btn" aria-label={`Đổi tên ${name}`} title="Đổi tên" onClick={() => setRenaming({ id: d.id, path: d.path })}>
+            <button className="icon-btn" aria-label={t('Đổi tên {name}', { name })} title={t('Đổi tên')} onClick={() => setRenaming({ id: d.id, path: d.path })}>
               <Icon name="edit" size={14} />
             </button>
-            <button className="icon-btn danger" aria-label={`Xoá ${name}`} title="Xoá" onClick={() => setDeleting(d.id)}>
+            <button className="icon-btn danger" aria-label={t('Xoá {name}', { name })} title={t('Xoá')} onClick={() => setDeleting(d.id)}>
               <Icon name="trash" size={14} />
             </button>
           </div>
         </div>
         {deleting === d.id && (
-          <div className="tree-confirm" role="group" aria-label={`Xác nhận xoá ${name}`}>
-            <button className="btn-danger" onClick={() => void remove(d.id)}>Xác nhận xoá</button>
-            <button className="btn-subtle" onClick={() => setDeleting(null)}>Huỷ</button>
+          <div className="tree-confirm" role="group" aria-label={t('Xác nhận xoá {name}', { name })}>
+            <button className="btn-danger" onClick={() => void remove(d.id)}>{t('Xác nhận xoá')}</button>
+            <button className="btn-subtle" onClick={() => setDeleting(null)}>{t('Huỷ')}</button>
           </div>
         )}
       </li>
@@ -286,8 +287,8 @@ export default function Sidebar() {
           onKeyDown={(e) => e.key === 'Escape' && setNaming(null)}
         />
         <div className="btn-group">
-          <button type="submit" className="btn-primary">Lưu</button>
-          <button type="button" className="btn-subtle" onClick={() => setNaming(null)}>Huỷ</button>
+          <button type="submit" className="btn-primary">{t('Lưu')}</button>
+          <button type="button" className="btn-subtle" onClick={() => setNaming(null)}>{t('Huỷ')}</button>
         </div>
       </form>
     );
@@ -301,27 +302,27 @@ export default function Sidebar() {
     const label = project?.name ?? n.name;
     const parent = n.path.includes('/') ? n.path.slice(0, n.path.lastIndexOf('/')) : '';
     const isOver = dropOver === n.path;
-    if (naming?.rename === n.path) return <li key={`d:${n.path}`}>{nameForm('Tên thư mục mới')}</li>;
+    if (naming?.rename === n.path) return <li key={`d:${n.path}`}>{nameForm(t('Tên thư mục mới'))}</li>;
     return (
       <li key={`d:${n.path}`}>
         <details open className={isOver ? 'is-drop-over' : undefined} {...dropOn(n.path)}>
-          <summary title={project ? `Dự án ${label} (kéo ghi chú vào để tự động gán dự án)` : n.path}>
+          <summary title={project ? t('Dự án {name} (kéo ghi chú vào để tự động gán dự án)', { name: label }) : n.path}>
             <span className="chev"><Icon name="chevron" size={12} /></span>
             <Icon name={project ? 'project' : 'folder'} />
             <span className="tree-dir-name">{label}</span>
             <span className={`tree-actions${deletingDir === n.path ? ' is-open' : ''}`}>
-              <button className="icon-btn" aria-label={`Note mới trong ${label}`} title="Note mới" onClick={stop(() => void guard(() => createUntitled(n.path)))}>
+              <button className="icon-btn" aria-label={t('Note mới trong {name}', { name: label })} title={t('Note mới')} onClick={stop(() => void guard(() => createUntitled(n.path)))}>
                 <Icon name="plus" size={14} />
               </button>
-              <button className="icon-btn" aria-label={`Category mới trong ${label}`} title="Category mới" onClick={stop(() => setNaming({ parent: n.path, value: '' }))}>
+              <button className="icon-btn" aria-label={t('Category mới trong {name}', { name: label })} title={t('Category mới')} onClick={stop(() => setNaming({ parent: n.path, value: '' }))}>
                 <Icon name="folder" size={14} />
               </button>
               {!project && (
                 <>
-                  <button className="icon-btn" aria-label={`Đổi tên ${label}`} title="Đổi tên" onClick={stop(() => setNaming({ parent, rename: n.path, value: n.name }))}>
+                  <button className="icon-btn" aria-label={t('Đổi tên {name}', { name: label })} title={t('Đổi tên')} onClick={stop(() => setNaming({ parent, rename: n.path, value: n.name }))}>
                     <Icon name="edit" size={14} />
                   </button>
-                  <button className="icon-btn danger" aria-label={`Xoá thư mục ${label}`} title="Xoá thư mục" onClick={stop(() => setDeletingDir(n.path))}>
+                  <button className="icon-btn danger" aria-label={t('Xoá thư mục {name}', { name: label })} title={t('Xoá thư mục')} onClick={stop(() => setDeletingDir(n.path))}>
                     <Icon name="trash" size={14} />
                   </button>
                 </>
@@ -329,12 +330,12 @@ export default function Sidebar() {
             </span>
           </summary>
           {deletingDir === n.path && (
-            <div className="tree-confirm" role="group" aria-label={`Xác nhận xoá thư mục ${label}`}>
-              <button className="btn-danger" onClick={() => void removeDir(n.path)}>Xác nhận xoá</button>
-              <button className="btn-subtle" onClick={() => setDeletingDir(null)}>Huỷ</button>
+            <div className="tree-confirm" role="group" aria-label={t('Xác nhận xoá thư mục {name}', { name: label })}>
+              <button className="btn-danger" onClick={() => void removeDir(n.path)}>{t('Xác nhận xoá')}</button>
+              <button className="btn-subtle" onClick={() => setDeletingDir(null)}>{t('Huỷ')}</button>
             </div>
           )}
-          {naming && !naming.rename && naming.parent === n.path && nameForm('Tên category')}
+          {naming && !naming.rename && naming.parent === n.path && nameForm(t('Tên category'))}
           {renderNode(n)}
         </details>
       </li>
@@ -386,7 +387,7 @@ export default function Sidebar() {
   const pagesClosed = !!collapsed.pages;
 
   return (
-    <nav className="sidebar" aria-label="Thanh bên">
+    <nav className="sidebar" aria-label={t('Thanh bên')}>
       <div className="sidebar-scroll">
         <div className="space-header">
           <span className="space-avatar" aria-hidden>{initial}</span>
@@ -400,19 +401,19 @@ export default function Sidebar() {
           {NAV.map(([label, icon, r]) => (
             <button key={r.name} className="nav-item" aria-current={isCur(r) ? 'page' : undefined} onClick={() => navigate(r)}>
               <Icon name={icon} />
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
 
-        {quick('fav', 'Yêu thích', pins('fav'))}
-        {quick('recent', 'Gần đây', pins('recent'))}
+        {quick('fav', t('Yêu thích'), pins('fav'))}
+        {quick('recent', t('Gần đây'), pins('recent'))}
 
         <div className="nav-section">
           <div
             className={`nav-heading-wrap${dropOver === '' ? ' is-drop-over' : ''}`}
             {...dropOn('')}
-            title="Thả note vào đây để đưa ra ngoài dự án"
+            title={t('Thả note vào đây để đưa ra ngoài dự án')}
           >
             <button
               type="button"
@@ -428,21 +429,21 @@ export default function Sidebar() {
             <>
               <button className="nav-item" onClick={() => void guard(() => createUntitled())}>
                 <Icon name="plus" />
-                Note mới
+                {t('Note mới')}
               </button>
               <button className="nav-item" onClick={() => void guard(() => createDatabaseNote().then(() => {}))}>
                 <Icon name="collection" />
-                Bảng database
+                {t('Bảng database')}
               </button>
               <button className="nav-item" onClick={() => setNaming({ parent: '', value: '' })}>
                 <Icon name="project" />
-                Dự án mới
+                {t('Dự án mới')}
               </button>
-              {naming && !naming.rename && naming.parent === '' && nameForm('Tên dự án')}
+              {naming && !naming.rename && naming.parent === '' && nameForm(t('Tên dự án'))}
               {notice && <p role="status" className="sidebar-notice">{notice}</p>}
               {error && <p role="alert" className="error">{error}</p>}
               {docs.length === 0 && folders.length === 0
-                ? <p className="muted" style={{ padding: '4px 8px' }}>Chưa có note.</p>
+                ? <p className="muted" style={{ padding: '4px 8px' }}>{t('Chưa có note.')}</p>
                 : renderNode(buildTree(docs, folders))}
             </>
           )}
@@ -456,12 +457,16 @@ export default function Sidebar() {
         </button>
         <button className="nav-item" aria-current={isCur({ name: 'recovery' }) ? 'page' : undefined} onClick={() => navigate({ name: 'recovery' })}>
           <Icon name="recovery" />
-          Khôi phục
-          {recoveryCount > 0 && <span className="badge badge-important" aria-label={`${recoveryCount} bản cần khôi phục`}>{recoveryCount}</span>}
+          {t('Khôi phục')}
+          {recoveryCount > 0 && <span className="badge badge-important" aria-label={t('{n} bản cần khôi phục', { n: recoveryCount })}>{recoveryCount}</span>}
         </button>
         <button className="nav-item" onClick={() => void switchWorkspace()}>
           <Icon name="swap" />
-          Đổi workspace
+          {t('Đổi workspace')}
+        </button>
+        <button className="nav-item" aria-current={isCur({ name: 'settings' }) ? 'page' : undefined} onClick={() => navigate({ name: 'settings' })}>
+          <Icon name="sliders" />
+          {t('Cài đặt')}
         </button>
       </div>
     </nav>

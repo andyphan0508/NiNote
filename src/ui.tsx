@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { tk } from './lib/tk';
 
 /** Stroke icons on a 24px grid; decorative by default (aria-hidden). */
 const PATHS = {
@@ -81,8 +82,8 @@ export function Empty({ icon, children }: { icon: IconName; children: ReactNode 
 }
 
 export const PRIORITY: { label: string; icon: IconName; tone: string }[] = [
-  { label: 'Không', icon: 'equal', tone: 'none' },
-  { label: 'Thấp', icon: 'down', tone: 'low' },
-  { label: 'Trung bình', icon: 'equal', tone: 'medium' },
-  { label: 'Cao', icon: 'up', tone: 'high' },
+  { label: tk('Không'), icon: 'equal', tone: 'none' },
+  { label: tk('Thấp'), icon: 'down', tone: 'low' },
+  { label: tk('Trung bình'), icon: 'equal', tone: 'medium' },
+  { label: tk('Cao'), icon: 'up', tone: 'high' },
 ];

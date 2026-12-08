@@ -1,20 +1,25 @@
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { onWsChanged } from './lib/events';
-import { api, isCmdError } from './lib/ipc';
+import { api } from './lib/ipc';
 import { bumpDocs, flushAll, getState, navigate, setState, useAppState, type Route } from './lib/store';
 import { ACCENTS, SIDEBAR_STYLES, getTheme, setTheme, useTheme, type ThemeMode } from './lib/theme';
+import { errText, t, tk } from './lib/i18n';
 import { notice, remindDue, synced } from './lib/notify';
+import { latestRelease } from './lib/updates';
 import { views } from './routes';
 import { Icon } from './ui';
 import DashboardView from './views/DashboardView';
 import Notices from './views/Notices';
 import Sidebar, { createDatabaseNote, createUntitled } from './views/Sidebar';
+import { SHORTCUTS } from './views/shortcuts';
 
 async function boot() {
   try {
     const cur = await api.workspaceCurrent();
     if (cur) return setState({ workspace: cur });
+    if (!getTheme().reopenLast) return;
     const recent = await api.workspaceRecent();
     if (recent[0]?.exists) setState({ workspace: await api.workspaceOpen(recent[0].root) });
   } catch {
@@ -29,19 +34,10 @@ async function currentDir(): Promise<string> {
   const p = (await api.docList()).find((d) => d.id === r.id)?.path ?? '';
   return p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '';
 }
-const report = (e: unknown) => notice({ kind: 'error', text: `Không tạo được: ${isCmdError(e) ? e.message : String(e)}` });
+const report = (e: unknown) => notice({ kind: 'error', text: t('Không tạo được: {err}', { err: errText(e) }) });
 export const newNoteHere = () => void currentDir().then(createUntitled).catch(report);
 export const newDatabaseHere = () => void currentDir().then(createDatabaseNote).catch(report);
 
-/** Keyboard shortcuts (also listed in the "Tạo" menu so they can be discovered). */
-const SHORTCUTS: [string, string][] = [
-  ['⌘N', 'Ghi chú mới (cùng thư mục)'],
-  ['⇧⌘N', 'Bảng database mới'],
-  ['⌘S', 'Lưu ngay'],
-  ['⌘K', 'Tìm kiếm'],
-  ['⌘1 / 2 / 3', 'Trang chủ / Việc cần làm / Lịch'],
-  ['⌘\\', 'Ẩn / hiện thanh bên'],
-];
 
 export function CreateMenu() {
   const [open, setOpen] = useState(false);
@@ -65,15 +61,15 @@ export function CreateMenu() {
     <div ref={wrap} className="theme-wrap">
       <button type="button" className="btn-primary" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Icon name="plus" />
-        Tạo
+        {t('Tạo')}
       </button>
       {open && (
-        <div role="menu" aria-label="Tạo mới" className="theme-popup create-menu">
-          <button role="menuitem" type="button" onClick={pick(newNoteHere)}><Icon name="file" />Ghi chú mới<kbd>⌘N</kbd></button>
-          <button role="menuitem" type="button" onClick={pick(newDatabaseHere)}><Icon name="project" />Bảng database<kbd>⇧⌘N</kbd></button>
-          <button role="menuitem" type="button" onClick={pick(() => navigate({ name: 'calendar' }))}><Icon name="calendar" />Đặt lịch / deadline</button>
-          <div className="create-keys" aria-label="Phím tắt">
-            {SHORTCUTS.map(([k, l]) => <div key={k}><kbd>{k}</kbd><span>{l}</span></div>)}
+        <div role="menu" aria-label={t('Tạo mới')} className="theme-popup create-menu">
+          <button role="menuitem" type="button" onClick={pick(newNoteHere)}><Icon name="file" />{t('Ghi chú mới')}<kbd>⌘N</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(newDatabaseHere)}><Icon name="project" />{t('Bảng database')}<kbd>⇧⌘N</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(() => navigate({ name: 'calendar' }))}><Icon name="calendar" />{t('Đặt lịch / deadline')}</button>
+          <div className="create-keys" aria-label={t('Phím tắt')}>
+            {SHORTCUTS.map(([k, l]) => <div key={k}><kbd>{k}</kbd><span>{t(l)}</span></div>)}
           </div>
         </div>
       )}
@@ -82,9 +78,9 @@ export function CreateMenu() {
 }
 
 const MODES: [ThemeMode, string][] = [
-  ['system', 'Hệ thống'],
-  ['light', 'Sáng'],
-  ['dark', 'Tối'],
+  ['system', tk('Hệ thống')],
+  ['light', tk('Sáng')],
+  ['dark', tk('Tối')],
 ];
 
 function ThemeSwitcher() {
@@ -113,18 +109,18 @@ function ThemeSwitcher() {
       <button
         type="button"
         className={`btn-subtle topbar-icon-btn${open ? ' is-open' : ''}`}
-        aria-label="Tùy chỉnh giao diện"
+        aria-label={t('Tùy chỉnh giao diện')}
         aria-expanded={open}
-        title="Tùy chỉnh giao diện & màu chủ đạo"
+        title={t('Tùy chỉnh giao diện & màu chủ đạo')}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name="palette" size={16} />
       </button>
       {open && (
-        <div role="dialog" aria-label="Tùy chỉnh giao diện" className="theme-popup">
+        <div role="dialog" aria-label={t('Tùy chỉnh giao diện')} className="theme-popup">
           <div className="theme-section">
-            <span className="theme-label">Chế độ màu</span>
-            <div className="theme-segmented" role="group" aria-label="Chế độ màu">
+            <span className="theme-label">{t('Chế độ màu')}</span>
+            <div className="theme-segmented" role="group" aria-label={t('Chế độ màu')}>
               {MODES.map(([id, label]) => (
                 <button
                   key={id}
@@ -132,24 +128,24 @@ function ThemeSwitcher() {
                   aria-pressed={theme.mode === id}
                   onClick={() => setTheme({ mode: id })}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="theme-section">
-            <span className="theme-label">Màu chủ đạo</span>
-            <div className="theme-swatches" role="group" aria-label="Màu chủ đạo">
+            <span className="theme-label">{t('Màu chủ đạo')}</span>
+            <div className="theme-swatches" role="group" aria-label={t('Màu chủ đạo')}>
               {ACCENTS.map((a) => (
                 <button
                   key={a.id}
                   type="button"
                   className={`theme-swatch${theme.accent === a.id ? ' is-active' : ''}`}
                   style={{ '--swatch': a.swatch } as React.CSSProperties}
-                  aria-label={a.label}
+                  aria-label={t(a.label)}
                   aria-pressed={theme.accent === a.id}
-                  title={a.label}
+                  title={t(a.label)}
                   onClick={() => setTheme({ accent: a.id })}
                 />
               ))}
@@ -157,8 +153,8 @@ function ThemeSwitcher() {
           </div>
 
           <div className="theme-section">
-            <span className="theme-label">Kiểu Sidebar &amp; Focus</span>
-            <div className="theme-style-list" role="group" aria-label="Kiểu Sidebar">
+            <span className="theme-label">{t('Kiểu Sidebar & Focus')}</span>
+            <div className="theme-style-list" role="group" aria-label={t('Kiểu Sidebar')}>
               {SIDEBAR_STYLES.map((s) => (
                 <button
                   key={s.id}
@@ -169,13 +165,16 @@ function ThemeSwitcher() {
                 >
                   <span className={`theme-style-preview preview-${s.id}`} aria-hidden />
                   <span className="theme-style-copy">
-                    <strong>{s.label}</strong>
-                    <small>{s.desc}</small>
+                    <strong>{t(s.label)}</strong>
+                    <small>{t(s.desc)}</small>
                   </span>
                 </button>
               ))}
             </div>
           </div>
+          <button type="button" className="btn-subtle theme-more" onClick={() => { setOpen(false); navigate({ name: 'settings' }); }}>
+            <Icon name="sliders" />{t('Tất cả cài đặt…')}<kbd>⌘,</kbd>
+          </button>
         </div>
       )}
     </div>
@@ -198,12 +197,16 @@ export default function App() {
       else if (k === 's') void flushAll();
       else if (!ws) return;
       else if (k === 'k') navigate({ name: 'search' });
+      else if (k === ',') navigate({ name: 'settings' });
       else if (k === 'n') (e.shiftKey ? newDatabaseHere : newNoteHere)();
       else if (GO[k] && !e.shiftKey) navigate(GO[k]);
       else return;
       e.preventDefault();
     };
     const onBlur = () => void flushAll();
+    if (getTheme().updateCheck) {
+      latestRelease().then((r) => r?.newer && notice({ kind: 'sync', text: t('Có bản NiNote mới: {name}', { name: r.name }), go: { name: 'settings' } }), () => {});
+    }
     let wsTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener('keydown', onKey);
     window.addEventListener('blur', onBlur);
@@ -229,30 +232,44 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // "Cỡ giao diện" is the webview's own zoom, so fixed-position menus keep lining up with the text
+    try {
+      void getCurrentWebview().setZoom({ sm: 0.9, md: 1, lg: 1.12 }[theme.zoom]).catch(() => {});
+    } catch {
+      // not inside Tauri
+    }
+  }, [theme.zoom]);
+
+  useEffect(() => {
     if (!workspace) return setState({ recoveryCount: 0 });
     api.recoveryList().then((l) => setState({ recoveryCount: l.length }), () => {});
-    // deadline reminders: shortly after opening, then every 30 minutes while the app runs (each item once a day)
+  }, [workspace]);
+
+  useEffect(() => {
+    if (!workspace || !theme.remind) return;
+    // deadline reminders: shortly after opening, then every N minutes while the app runs (each item once a day)
     const remind = () => void remindDue().catch(() => {});
     const first = setTimeout(remind, 3000);
-    const every = setInterval(remind, 30 * 60_000);
+    const every = setInterval(remind, theme.remindEveryMin * 60_000);
     return () => {
       clearTimeout(first);
       clearInterval(every);
     };
-  }, [workspace]);
+  }, [workspace, theme.remind, theme.remindEveryMin, theme.remindAhead]);
 
-  if (!workspace) return <views.welcome route={{ name: 'welcome' }} />;
+  // a language switch (only from Settings, where no editor is open) re-mounts the tree so every t() renders again
+  if (!workspace) return <views.welcome key={theme.lang} route={{ name: 'welcome' }} />;
   const View = views[route.name] as React.ComponentType<{ route: typeof route }>;
   return (
-    <div className={`shell${theme.sidebarCollapsed ? ' is-collapsed' : ''}`}>
+    <div key={theme.lang} className={`shell${theme.sidebarCollapsed ? ' is-collapsed' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <button
             type="button"
             className="btn-subtle topbar-icon-btn"
-            aria-label={theme.sidebarCollapsed ? 'Mở thanh bên' : 'Thu gọn thanh bên'}
+            aria-label={theme.sidebarCollapsed ? t('Mở thanh bên') : t('Thu gọn thanh bên')}
             aria-expanded={!theme.sidebarCollapsed}
-            title="Ẩn/hiện thanh bên (⌘\)"
+            title={`${t('Ẩn/hiện thanh bên')} (⌘\\)`}
             onClick={() => setTheme({ sidebarCollapsed: !theme.sidebarCollapsed })}
           >
             <Icon name="sidebar" size={16} />
@@ -263,7 +280,7 @@ export default function App() {
         </div>
         <button type="button" className="topbar-search" onClick={() => navigate({ name: 'search' })}>
           <Icon name="search" />
-          <span>Tìm kiếm</span>
+          <span>{t('Tìm kiếm')}</span>
           <kbd>⌘K</kbd>
         </button>
         <div className="topbar-spacer" />
@@ -274,7 +291,7 @@ export default function App() {
       <Sidebar />
       <main className="main">
         <div className="view-fade" key={route.name === 'doc' ? `doc-${route.id}` : route.name}>
-          <Suspense fallback={<p className="muted view-loading">Đang tải…</p>}>
+          <Suspense fallback={<p className="muted view-loading">{t('Đang tải…')}</p>}>
             {route.name === 'welcome' ? <DashboardView /> : <View route={route} />}
           </Suspense>
         </div>

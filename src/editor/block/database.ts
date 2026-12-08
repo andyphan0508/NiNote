@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/core';
+import { t } from '../../lib/i18n';
 
 /**
  * Inline database: `<div data-db="folder" data-view="table"></div>` on its own line. Rows are the notes directly in
@@ -44,7 +45,7 @@ export const Database = Node.create<{ embed: DatabaseEmbed | null }>({
         if (typeof pos === 'number') editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...cur.attrs, ...a }));
       };
       const inst = embed?.(dom, attrs(), set);
-      if (!inst) dom.textContent = `Database: ${cur.attrs.folder || '(chưa chọn thư mục)'}`;
+      if (!inst) dom.textContent = `Database: ${cur.attrs.folder || t('(chưa chọn thư mục)')}`;
       return {
         dom,
         update: (n) => {

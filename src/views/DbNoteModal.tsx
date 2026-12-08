@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { bumpDocs, flushAll, navigate } from '../lib/store';
 import { Icon } from '../ui';
+import { t } from '../lib/i18n';
 
 const LazyDocView = lazy(() => import('./DocView'));
 
@@ -42,7 +43,7 @@ export default function DbNoteModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Xem ghi chú trong bảng"
+        aria-label={t('Xem ghi chú trong bảng')}
         className="db-peek-modal"
       >
         <div className="db-peek-bar">
@@ -62,13 +63,13 @@ export default function DbNoteModal({
               }}
             >
               <Icon name="open" size={13} />
-              <span>Mở toàn trang</span>
+              <span>{t('Mở toàn trang')}</span>
             </button>
             <button
               type="button"
               className="icon-btn"
-              aria-label="Đóng xem nhanh"
-              title="Đóng (Esc)"
+              aria-label={t('Đóng xem nhanh')}
+              title={t('Đóng (Esc)')}
               onClick={handleClose}
             >
               <Icon name="close" size={15} />
@@ -76,7 +77,7 @@ export default function DbNoteModal({
           </div>
         </div>
         <div className="db-peek-body">
-          <Suspense fallback={<div className="db-peek-loading muted">Đang mở ghi chú…</div>}>
+          <Suspense fallback={<div className="db-peek-loading muted">{t('Đang mở ghi chú…')}</div>}>
             <LazyDocView route={{ name: 'doc', id: docId }} embedded />
           </Suspense>
         </div>

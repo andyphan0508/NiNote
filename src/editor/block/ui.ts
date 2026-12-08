@@ -8,6 +8,7 @@ import Suggestion from '@tiptap/suggestion';
 import { BLOCKS, filterBlocks, type BlockDef } from './blocks';
 import { setTextStyle } from './extensions';
 import { COLOR_LABEL, FONT_LABEL, FONTS, PALETTE, SIZE_LABEL, SIZES, type PaletteColor } from './palette';
+import { t, tk } from '../../lib/i18n';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => {
   const e = document.createElement(tag);
@@ -113,7 +114,7 @@ export const SlashMenu = Extension.create({
         command: ({ editor, range, props }) => {
           props.run(editor.chain().focus().deleteRange(range)).run();
         },
-        render: listMenu<BlockDef>((b) => [b.label, b.hint, b.id], 'Không có khối phù hợp', 'np-slash'),
+        render: listMenu<BlockDef>((b) => [t(b.label), t(b.hint), b.id], t('Không có khối phù hợp'), 'np-slash'),
       }),
     ];
   },
@@ -125,14 +126,14 @@ const swatches = (apply: (c: PaletteColor | null) => void, kind: 'text' | 'bg') 
   const row = el('div', 'np-swatches');
   const none = el('button', 'np-swatch np-swatch-none', '∅');
   none.type = 'button';
-  none.title = 'Mặc định';
+  none.title = t('Mặc định');
   keepFocus(none);
   none.addEventListener('click', () => apply(null));
   row.append(none);
   for (const c of PALETTE) {
     const b = el('button', `np-swatch np-swatch-${kind}`, kind === 'text' ? 'A' : '');
     b.type = 'button';
-    b.title = COLOR_LABEL[c];
+    b.title = t(COLOR_LABEL[c]);
     b.dataset.color = c;
     keepFocus(b);
     b.addEventListener('click', () => apply(c));
@@ -147,11 +148,11 @@ export function createBubble(getEditor: () => Editor) {
   const panel = el('div', 'np-bubble-panel');
   root.append(main, panel);
   const btns: [string, string, string, (e: Editor) => void, (e: Editor) => boolean][] = [
-    ['B', 'Đậm', 'np-b', (e) => e.chain().focus().toggleBold().run(), (e) => e.isActive('bold')],
-    ['I', 'Nghiêng', 'np-i', (e) => e.chain().focus().toggleItalic().run(), (e) => e.isActive('italic')],
-    ['U', 'Gạch chân', 'np-u', (e) => e.chain().focus().toggleMark('underline').run(), (e) => e.isActive('underline')],
-    ['S', 'Gạch ngang', 'np-s', (e) => e.chain().focus().toggleStrike().run(), (e) => e.isActive('strike')],
-    ['</>', 'Mã', 'np-c', (e) => e.chain().focus().toggleCode().run(), (e) => e.isActive('code')],
+    ['B', t('Đậm'), 'np-b', (e) => e.chain().focus().toggleBold().run(), (e) => e.isActive('bold')],
+    ['I', t('Nghiêng'), 'np-i', (e) => e.chain().focus().toggleItalic().run(), (e) => e.isActive('italic')],
+    ['U', t('Gạch chân'), 'np-u', (e) => e.chain().focus().toggleMark('underline').run(), (e) => e.isActive('underline')],
+    ['S', t('Gạch ngang'), 'np-s', (e) => e.chain().focus().toggleStrike().run(), (e) => e.isActive('strike')],
+    ['</>', t('Mã'), 'np-c', (e) => e.chain().focus().toggleCode().run(), (e) => e.isActive('code')],
   ];
   const active: (() => void)[] = [];
   const mk = (label: string, title: string, cls: string, run: () => void, isOn: () => boolean) => {
@@ -177,7 +178,7 @@ export function createBubble(getEditor: () => Editor) {
     show(open ? build() : null);
   };
 
-  mk('Liên kết', 'Liên kết', 'np-link', () => toggle('link', () => {
+  mk(t('Liên kết'), t('Liên kết'), 'np-link', () => toggle('link', () => {
     const e = getEditor();
     const form = el('form', 'np-link-form');
     const input = el('input', 'np-link-input');
@@ -200,11 +201,11 @@ export function createBubble(getEditor: () => Editor) {
     return form;
   }), () => getEditor().isActive('link'));
 
-  mk('A', 'Màu chữ', 'np-color', () => toggle('text', () => swatches((c) => {
+  mk('A', t('Màu chữ'), 'np-color', () => toggle('text', () => swatches((c) => {
     setTextStyle(getEditor(), { color: c });
   }, 'text')), () => getEditor().isActive('textColor'));
 
-  mk('Nền', 'Màu nền (highlight)', 'np-bg', () => toggle('bg', () => swatches((c) => {
+  mk(t('Nền'), t('Màu nền (highlight)'), 'np-bg', () => toggle('bg', () => swatches((c) => {
     const ch = getEditor().chain().focus();
     (c ? ch.setMark('highlight', { color: c }) : ch.unsetMark('highlight')).run();
   }, 'bg')), () => getEditor().isActive('highlight'));
@@ -235,8 +236,8 @@ export function createBlockHandle(getEditor: () => Editor, menuHost: HTMLElement
   const handle = el('div', 'np-handle');
   const grip = el('button', 'np-grip', '⋮⋮');
   grip.type = 'button';
-  grip.title = 'Kéo để di chuyển, bấm để mở menu';
-  grip.setAttribute('aria-label', 'Menu khối');
+  grip.title = t('Kéo để di chuyển, bấm để mở menu');
+  grip.setAttribute('aria-label', t('Menu khối'));
   handle.append(grip);
 
   let node: PMNode | null = null;
@@ -350,7 +351,7 @@ export function createBlockHandle(getEditor: () => Editor, menuHost: HTMLElement
       });
       menu!.append(sub);
     };
-    accordion('Chuyển thành…', () => {
+    accordion(t('Chuyển thành…'), () => {
       const list = el('div', 'np-turn-list');
       for (const b of BLOCKS.filter((x) => x.turn)) {
         const r = el('button', 'np-menu-item np-menu-sub', b.label);
@@ -362,11 +363,11 @@ export function createBlockHandle(getEditor: () => Editor, menuHost: HTMLElement
       }
       return list;
     });
-    accordion('Màu chữ', () => swatches((c) => colorBlock('textColor', c), 'text'));
-    accordion('Màu nền khối', () => swatches(bgBlock, 'bg'));
-    accordion('Tô nền chữ', () => swatches((c) => colorBlock('highlight', c), 'bg'));
-    row('Nhân bản', duplicate, 'np-dup');
-    row('Xoá', remove, 'np-del');
+    accordion(t('Màu chữ'), () => swatches((c) => colorBlock('textColor', c), 'text'));
+    accordion(t('Màu nền khối'), () => swatches(bgBlock, 'bg'));
+    accordion(t('Tô nền chữ'), () => swatches((c) => colorBlock('highlight', c), 'bg'));
+    row(t('Nhân bản'), duplicate, 'np-dup');
+    row(t('Xoá'), remove, 'np-del');
     const r = grip.getBoundingClientRect();
     menuHost.append(menu);
     clampFixed(menu, r.right + 6, r.top);
@@ -414,12 +415,12 @@ const alignIcon = (kind: 'left' | 'center' | 'right' | 'justify') => {
   return svg;
 };
 
-const TYPES: [string, string][] = [['paragraph', 'Văn bản'], ['h1', 'Tiêu đề 1'], ['h2', 'Tiêu đề 2'], ['h3', 'Tiêu đề 3']];
+const TYPES: [string, string][] = [['paragraph', tk('Văn bản')], ['h1', tk('Tiêu đề 1')], ['h2', tk('Tiêu đề 2')], ['h3', tk('Tiêu đề 3')]];
 
 export function createToolbar(getEditor: () => Editor, noteLinks = false, images = false) {
   const root = el('div', 'np-toolbar');
   root.setAttribute('role', 'toolbar');
-  root.setAttribute('aria-label', 'Định dạng văn bản');
+  root.setAttribute('aria-label', t('Định dạng văn bản'));
   const pop = el('div', 'np-tb-pop');
   pop.style.display = 'none';
   const refreshers: (() => void)[] = [];
@@ -464,12 +465,12 @@ export function createToolbar(getEditor: () => Editor, noteLinks = false, images
   const sep = () => root.append(el('span', 'np-tb-sep'));
   const style = (e: Editor) => e.getAttributes('textColor') as { color?: string; font?: string; size?: string };
 
-  select('Kiểu khối', 'np-sel-type', TYPES, (v) => block(v)(), (e) => {
+  select(t('Kiểu khối'), 'np-sel-type', TYPES.map(([v, l]): [string, string] => [v, t(l)]), (v) => block(v)(), (e) => {
     for (const l of [1, 2, 3]) if (e.isActive('heading', { level: l })) return `h${l}`;
     return 'paragraph';
   });
-  select('Phông chữ', 'np-sel-font', [['', 'Mặc định'], ...FONTS.map((f): [string, string] => [f, FONT_LABEL[f]])], (v) => setTextStyle(getEditor(), { font: v || null }), (e) => style(e).font ?? '');
-  select('Cỡ chữ', 'np-sel-size', [['', 'Cỡ thường'], ...SIZES.map((f): [string, string] => [f, SIZE_LABEL[f]])], (v) => setTextStyle(getEditor(), { size: v || null }), (e) => style(e).size ?? '');
+  select(t('Phông chữ'), 'np-sel-font', [['', t('Mặc định')], ...FONTS.map((f): [string, string] => [f, t(FONT_LABEL[f])])], (v) => setTextStyle(getEditor(), { font: v || null }), (e) => style(e).font ?? '');
+  select(t('Cỡ chữ'), 'np-sel-size', [['', t('Cỡ thường')], ...SIZES.map((f): [string, string] => [f, t(SIZE_LABEL[f])])], (v) => setTextStyle(getEditor(), { size: v || null }), (e) => style(e).size ?? '');
   sep();
 
   let open: 'text' | 'bg' | null = null;
@@ -509,14 +510,14 @@ export function createToolbar(getEditor: () => Editor, noteLinks = false, images
   };
   let colorBtn: HTMLButtonElement;
   let bgBtn: HTMLButtonElement;
-  colorBtn = button('Màu chữ', 'np-color', 'A', togglePop('text', () => colorBtn), (e) => !!style(e).color);
-  bgBtn = button('Màu nền (highlight)', 'np-bg', 'Nền', togglePop('bg', () => bgBtn), (e) => e.isActive('highlight'));
+  colorBtn = button(t('Màu chữ'), 'np-color', 'A', togglePop('text', () => colorBtn), (e) => !!style(e).color);
+  bgBtn = button(t('Màu nền (highlight)'), 'np-bg', t('Nền'), togglePop('bg', () => bgBtn), (e) => e.isActive('highlight'));
   sep();
-  button('Đậm', 'np-b', 'B', run((e) => e.chain().focus().toggleBold().run()), (e) => e.isActive('bold'));
-  button('Nghiêng', 'np-i', 'I', run((e) => e.chain().focus().toggleItalic().run()), (e) => e.isActive('italic'));
-  button('Gạch chân', 'np-u', 'U', run((e) => e.chain().focus().toggleMark('underline').run()), (e) => e.isActive('underline'));
-  button('Gạch ngang', 'np-s', 'S', run((e) => e.chain().focus().toggleStrike().run()), (e) => e.isActive('strike'));
-  button('Mã', 'np-c', '</>', run((e) => e.chain().focus().toggleCode().run()), (e) => e.isActive('code'));
+  button(t('Đậm'), 'np-b', 'B', run((e) => e.chain().focus().toggleBold().run()), (e) => e.isActive('bold'));
+  button(t('Nghiêng'), 'np-i', 'I', run((e) => e.chain().focus().toggleItalic().run()), (e) => e.isActive('italic'));
+  button(t('Gạch chân'), 'np-u', 'U', run((e) => e.chain().focus().toggleMark('underline').run()), (e) => e.isActive('underline'));
+  button(t('Gạch ngang'), 'np-s', 'S', run((e) => e.chain().focus().toggleStrike().run()), (e) => e.isActive('strike'));
+  button(t('Mã'), 'np-c', '</>', run((e) => e.chain().focus().toggleCode().run()), (e) => e.isActive('code'));
   sep();
 
   const align = (e: Editor) => ((e.getAttributes('paragraph').align ?? e.getAttributes('heading').align ?? 'left') as string);
@@ -529,18 +530,18 @@ export function createToolbar(getEditor: () => Editor, noteLinks = false, images
     const { $from } = e.state.selection;
     return $from.depth >= 1 && ['paragraph', 'heading'].includes($from.parent.type.name) && ['doc', 'callout', 'toggle', 'colorBlock'].includes($from.node(-1).type.name);
   };
-  for (const [v, t] of [['left', 'Căn trái'], ['center', 'Căn giữa'], ['right', 'Căn phải'], ['justify', 'Căn đều hai bên']] as const) {
-    const b = button(t, `np-align-${v}`, alignIcon(v), setAlign(v), (e) => align(e) === v);
+  for (const [v, label] of [['left', tk('Căn trái')], ['center', tk('Căn giữa')], ['right', tk('Căn phải')], ['justify', tk('Căn đều hai bên')]] as const) {
+    const b = button(t(label), `np-align-${v}`, alignIcon(v), setAlign(v), (e) => align(e) === v);
     refreshers.push(() => void (b.disabled = !canAlign(getEditor())));
   }
   sep();
 
-  button('Checklist (việc cần làm)', 'np-ins-task', '☑ Checklist', block('checklist'), (e) => e.isActive('taskList'));
-  button('Toggle (danh sách thu gọn)', 'np-ins-toggle', '▸ Toggle', block('toggle'), (e) => e.isActive('toggle'));
-  button('Danh sách', 'np-ins-list', '• Danh sách', block('bullet'), (e) => e.isActive('bulletList'));
+  button(t('Checklist (việc cần làm)'), 'np-ins-task', '☑ Checklist', block('checklist'), (e) => e.isActive('taskList'));
+  button(t('Toggle (danh sách thu gọn)'), 'np-ins-toggle', '▸ Toggle', block('toggle'), (e) => e.isActive('toggle'));
+  button(t('Danh sách'), 'np-ins-list', t('• Danh sách'), block('bullet'), (e) => e.isActive('bulletList'));
   button('Callout', 'np-ins-callout', '❝ Callout', block('callout-note'), (e) => e.isActive('callout'));
-  if (noteLinks) button('Liên kết tới ghi chú (hoặc gõ [[)', 'np-ins-notelink', '↗ Ghi chú', block('notelink'));
-  if (images) button('Chèn ảnh (hoặc dán / kéo thả ảnh vào ghi chú)', 'np-ins-image', '▣ Ảnh', () => pickImages(getEditor()));
+  if (noteLinks) button(t('Liên kết tới ghi chú (hoặc gõ [[)'), 'np-ins-notelink', t('↗ Ghi chú'), block('notelink'));
+  if (images) button(t('Chèn ảnh (hoặc dán / kéo thả ảnh vào ghi chú)'), 'np-ins-image', t('▣ Ảnh'), () => pickImages(getEditor()));
 
   const wrap = el('div', 'np-toolbar-wrap');
   wrap.append(root, pop);

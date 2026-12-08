@@ -30,8 +30,8 @@ export interface WeekBar {
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const START_KEY = /^(start|bắt đầu|từ ngày|from)/i;
-const END_KEY = /^(end|kết thúc|đến ngày|to|hạn|deadline|due)/i;
+const START_KEY = /^(start|bắt đầu|từ ngày|from)/i; // i18n-ignore: note data
+const END_KEY = /^(end|kết thúc|đến ngày|to|hạn|deadline|due)/i; // i18n-ignore: note data
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
@@ -81,9 +81,9 @@ export function fmtShortDay(iso: string): string {
 
 function statusTone(status: string | undefined, endDate: string, today: string): ScheduleTone {
   const s = (status ?? '').toLowerCase();
-  if (s === 'done' || s.includes('hoàn thành')) return 'emerald';
+  if (s === 'done' || s.includes('hoàn thành')) return 'emerald'; // i18n-ignore: note data
   if (endDate < today) return 'rose';
-  if (s === 'doing' || s.includes('đang làm')) return 'blue';
+  if (s === 'doing' || s.includes('đang làm')) return 'blue'; // i18n-ignore: note data
   if (endDate === today) return 'amber';
   return 'indigo';
 }

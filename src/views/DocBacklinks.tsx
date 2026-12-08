@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import { navigate, useAppState } from '../lib/store';
 import type { DocCard } from '../lib/types';
 import { Icon } from '../ui';
+import { errText, t } from '../lib/i18n';
 
 /** "Liên kết đến đây": notes that link to this one, with the line that links. */
 export default function DocBacklinks({ docId }: { docId: number }) {
@@ -10,13 +11,13 @@ export default function DocBacklinks({ docId }: { docId: number }) {
   const [cards, setCards] = useState<DocCard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    api.docBacklinks(docId).then(setCards, (e) => setError(isCmdError(e) ? e.message : String(e)));
+    api.docBacklinks(docId).then(setCards, (e) => setError(errText(e)));
   }, [docId, docsVersion]);
 
   return (
-    <aside className="doc-side" aria-label="Liên kết đến note này">
+    <aside className="doc-side" aria-label={t('Liên kết đến note này')}>
       <div className="section-title">
-        <h2>Liên kết đến đây</h2>
+        <h2>{t('Liên kết đến đây')}</h2>
         {!!cards?.length && <span className="badge">{cards.length}</span>}
       </div>
       <ul className="backlinks">
@@ -31,7 +32,7 @@ export default function DocBacklinks({ docId }: { docId: number }) {
             </button>
           </li>
         ))}
-        {cards?.length === 0 && <li className="list-empty">Chưa có ghi chú nào liên kết tới đây. Gõ <code>[[</code> trong ghi chú khác để liên kết.</li>}
+        {cards?.length === 0 && <li className="list-empty">{t('Chưa có ghi chú nào liên kết tới đây. Gõ')} <code>[[</code> {t('trong ghi chú khác để liên kết.')}</li>}
       </ul>
       {error && <p role="alert">{error}</p>}
     </aside>

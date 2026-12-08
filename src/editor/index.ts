@@ -12,6 +12,7 @@ export { relHref, resolveHref, type NoteLinks, type NoteRef } from './block/note
 export type { DatabaseEmbed, DbAttrs, DbView } from './block/database';
 import type { DatabaseEmbed } from './block/database';
 import type { NoteImages } from './block/images';
+import { t, tk } from '../lib/i18n';
 export type { NoteImages } from './block/images';
 
 export type EditorMode = 'block' | 'source';
@@ -43,7 +44,7 @@ export interface EditorOptions {
   images?: NoteImages;
 }
 
-const LABEL: Record<EditorMode, string> = { block: 'Markdown', source: 'Soạn thảo khối' };
+const LABEL: Record<EditorMode, string> = { block: 'Markdown', source: tk('Soạn thảo khối') };
 
 export function createEditor(
   parent: HTMLElement,
@@ -76,12 +77,12 @@ export function createEditor(
     inner?.destroy();
     host.replaceChildren();
     const b = want === 'block' && !reason ? createBlockEditor(host, text, onChange, options.links ?? null, options.database ?? null, options.images ?? null) : null;
-    if (want === 'block' && !reason && !b) reason = 'Không thể chuyển đổi an toàn sang khối';
+    if (want === 'block' && !reason && !b) reason = t('Không thể chuyển đổi an toàn sang khối');
     mode = b ? 'block' : 'source';
     inner = b ?? createSourceEditor(host, text, onChange);
     root.dataset.mode = mode;
-    toggle.textContent = LABEL[mode];
-    toggle.title = mode === 'block' ? 'Chuyển sang soạn Markdown thô' : reason ? `Không hỗ trợ khối: ${reason}` : 'Chuyển sang soạn thảo khối';
+    toggle.textContent = t(LABEL[mode]);
+    toggle.title = mode === 'block' ? t('Chuyển sang soạn Markdown thô') : reason ? t('Không hỗ trợ khối: {reason}', { reason }) : t('Chuyển sang soạn thảo khối');
     toggle.classList.toggle('is-disabled', mode === 'source' && !!reason);
     const tbWrap = host.querySelector('.np-toolbar-wrap');
     if (tbWrap) tbWrap.append(toggle);

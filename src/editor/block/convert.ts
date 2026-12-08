@@ -1,6 +1,7 @@
 import { findFrontmatterEnd } from '../frontmatter';
 import { alignRe, colorRe, fontRe, sizeRe } from './palette';
 import { DB_LINE } from './database';
+import { t } from '../../lib/i18n';
 
 export const MAX_BLOCK_BYTES = 200_000;
 
@@ -55,18 +56,18 @@ const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
 
 /** Reason the note must stay in source mode, or null when the block editor can round-trip it. */
 export function sourceReason(text: string): string | null {
-  if (text.length > MAX_BLOCK_BYTES) return 'Ghi chú quá lớn';
+  if (text.length > MAX_BLOCK_BYTES) return t('Ghi chú quá lớn');
   text = splitDoc(text).body; // frontmatter is kept byte-for-byte, never parsed: `[[x]]`/HTML there are fine
-  if (text.includes('[^')) return 'Chú thích (footnote)';
-  if (text.includes('<!--')) return 'Chú thích HTML';
-  if (text.includes('$$')) return 'Công thức toán';
-  if (text.includes('[[')) return 'Liên kết wiki';
-  const t = stripCode(text);
-  const bare = t.replace(blockTags, '').replace(allowedTags, '');
-  if (/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*)?\/?>/.test(bare)) return 'HTML thô';
-  if (count(t, /<details(?: open)?>/g) !== count(t, /<\/details>/g) || count(t, /<div data-(?:align|bg|db)=/g) !== count(t, /<\/div>/g)) return 'HTML thô';
+  if (text.includes('[^')) return t('Chú thích (footnote)');
+  if (text.includes('<!--')) return t('Chú thích HTML');
+  if (text.includes('$$')) return t('Công thức toán');
+  if (text.includes('[[')) return t('Liên kết wiki');
+  const code = stripCode(text);
+  const bare = code.replace(blockTags, '').replace(allowedTags, '');
+  if (/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*)?\/?>/.test(bare)) return t('HTML thô');
+  if (count(code, /<details(?: open)?>/g) !== count(code, /<\/details>/g) || count(code, /<div data-(?:align|bg|db)=/g) !== count(code, /<\/div>/g)) return t('HTML thô');
   if (/&(?:[A-Za-z][A-Za-z0-9]*|#\d+|#[xX][0-9a-fA-F]+);/.test(bare)) return 'HTML entity';
-  if (/^ {0,3}\[[^\]\n]+\]:\s/m.test(t)) return 'Định nghĩa liên kết tham chiếu';
+  if (/^ {0,3}\[[^\]\n]+\]:\s/m.test(code)) return t('Định nghĩa liên kết tham chiếu');
   return null;
 }
 

@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
 import { Plugin } from '@tiptap/pm/state';
+import { errText, t } from '../../lib/i18n';
 
 /**
  * What the host app gives the editor for images. The note keeps a plain relative link (`![alt](assets/x.png)`);
@@ -38,7 +39,7 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
       }
       else editor.chain().focus().insertContentAt(pos++, node).run();
     } catch (e) {
-      images.error?.(`Không chèn được ảnh ${f.name}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? String(e)}`);
+      images.error?.(t('Không chèn được ảnh {name}: {err}', { name: f.name, err: errText(e) }));
     }
   }
 }

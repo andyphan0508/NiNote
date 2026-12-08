@@ -36,7 +36,7 @@
 
 /* ---- prose (pixel-aligned with .doc-head: max-width 780px, 40px horizontal padding) ---- */
 .np-prose {
-  max-width: 780px; margin: 0 auto; padding: 20px 40px 140px; outline: none; font-family: var(--ds-font);
+  max-width: var(--doc-w, 780px); margin: 0 auto; padding: 20px 40px 140px; outline: none; font-family: var(--ds-font);
   line-height: 1.72; caret-color: var(--ds-link); word-wrap: break-word; white-space: pre-wrap;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }

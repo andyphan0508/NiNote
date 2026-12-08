@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import type { DbAttrs } from '../editor';
 import { fold } from '../editor/block/blocks';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import { parseRange, pillTone, readFront, setProp, STATUSES, type Prop, type PropType, type PropValue } from '../lib/props';
 import { bumpDocs, useAppState } from '../lib/store';
 import { fileTitle, retitle } from '../lib/titles';
@@ -10,6 +10,7 @@ import { Icon } from '../ui';
 import DbNoteModal from './DbNoteModal';
 import { AddProp, TYPES, Value } from './DocProps';
 import { newNote } from './Sidebar';
+import { errText, t } from '../lib/i18n';
 
 interface Row { meta: DocMeta; props: Map<string, Prop> }
 interface Col { key: string; type: PropType }
@@ -32,7 +33,7 @@ const sortVal = (r: Row, key: string) => {
   if (!p) return '';
   return p.type === 'status' ? String(STATUSES.indexOf(p.value) + 1 || 9) + p.value : p.type === 'tags' ? p.items.join(', ') : p.value;
 };
-const msg = (e: unknown) => (isCmdError(e) ? e.message : String(e));
+const msg = errText;
 
 const COL_TYPES_KEY = (folder: string) => `ninote.db.coltypes.${folder}`;
 function loadColTypes(folder: string): Record<string, PropType> {
@@ -148,7 +149,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
     });
   const addCol = (type: PropType) =>
     void run(async () => {
-      const base = TYPES.find(([t]) => t === type)![1];
+      const base = t(TYPES.find(([ty]) => ty === type)![1]);
       let key = base;
       for (let i = 2; cols.some((c) => c.key.toLowerCase() === key.toLowerCase()); i++) key = `${base} ${i}`;
       setColType(key, type);
@@ -169,25 +170,25 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
       >
         <span className="db-setup-title"><Icon name="collection" /> Database</span>
         <label>
-          Thư mục chứa các hàng (tính từ thư mục của note này)
-          <input aria-label="Thư mục của database" value={draft} onChange={(e) => setDraft(e.target.value)} />
+          {t('Thư mục chứa các hàng (tính từ thư mục của note này)')}
+          <input aria-label={t('Thư mục của database')} value={draft} onChange={(e) => setDraft(e.target.value)} />
         </label>
         <div className="btn-group">
-          <button type="submit" className="btn-primary">{attrs.folder ? 'Lưu' : 'Tạo database'}</button>
-          {attrs.folder && <button type="button" className="btn-subtle" onClick={() => setSetup(false)}>Huỷ</button>}
+          <button type="submit" className="btn-primary">{attrs.folder ? t('Lưu') : t('Tạo database')}</button>
+          {attrs.folder && <button type="button" className="btn-subtle" onClick={() => setSetup(false)}>{t('Huỷ')}</button>}
         </div>
-        <p className="muted">Mỗi hàng là một ghi chú trong thư mục này, mỗi cột là một thuộc tính của ghi chú.</p>
+        <p className="muted">{t('Mỗi hàng là một ghi chú trong thư mục này, mỗi cột là một thuộc tính của ghi chú.')}</p>
       </form>
     );
 
   const boardCol = (groupBy && cols.find((c) => c.key === groupBy)) || cols.find((c) => c.type === 'status') || cols.find((c) => c.type === 'select');
-  const boardKey = boardCol?.key ?? 'Trạng thái';
+  const boardKey = boardCol?.key ?? 'Trạng thái'; // i18n-ignore: property name written to notes
   const boardType: PropType = boardCol?.type === 'select' ? 'select' : 'status';
 
   const sortBtn = (key: string, label: string, glyph?: string) => (
     <button
       type="button"
-      className="db-th" aria-label={`Sắp xếp theo ${label}`}
+      className="db-th" aria-label={t('Sắp xếp theo {label}', { label })}
       onClick={() => setSort((s) => (s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null))}
     >
       {glyph && <span className="prop-glyph" aria-hidden>{glyph}</span>}
@@ -203,12 +204,12 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
       <button
         type="button"
         className="db-open-pill"
-        aria-label={`Mở ${r.meta.title}`}
-        title="Mở ghi chú trong bảng"
+        aria-label={t('Mở {title}', { title: r.meta.title })}
+        title={t('Mở ghi chú trong bảng')}
         onClick={() => setPeekId(r.meta.id)}
       >
         <Icon name="open" size={12} />
-        <span>MỞ</span>
+        <span>{t('MỞ')}</span>
       </button>
     </span>
   );
@@ -219,7 +220,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
       {cols.map((c) => (
         <td key={c.key} className="db-cell">
           <Value
-            p={{ ...cell(r, c), key: `${c.key} của ${r.meta.title}` }}
+            p={{ ...cell(r, c), key: t('{key} của {title}', { key: c.key, title: r.meta.title }) }}
             options={optionsByCol.get(c.key) ?? []}
             onSet={(v) => setCell(r, c.key, v)}
           />
@@ -255,15 +256,15 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
   return (
     <div className="db" aria-label={`Database ${folder}`} role="group">
       <div className="db-bar">
-        <button type="button" className="db-name" title="Đổi thư mục nguồn" onClick={() => { setDraft(attrs.folder); setSetup(true); }}>
+        <button type="button" className="db-name" title={t('Đổi thư mục nguồn')} onClick={() => { setDraft(attrs.folder); setSetup(true); }}>
           <Icon name="collection" size={15} />
           <span>{folder.split('/').pop()}</span>
         </button>
 
-        <div className="db-views" role="tablist" aria-label="Kiểu xem">
+        <div className="db-views" role="tablist" aria-label={t('Kiểu xem')}>
           {(['table', 'board'] as const).map((v) => (
             <button key={v} type="button" role="tab" aria-selected={attrs.view === v} onClick={() => set({ view: v })}>
-              {v === 'table' ? 'Bảng' : 'Board'}
+              {v === 'table' ? t('Bảng') : t('Board')}
             </button>
           ))}
         </div>
@@ -271,20 +272,20 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
         {groupableCols.length > 0 && (
           <select
             className="db-groupby"
-            aria-label="Nhóm theo thuộc tính"
+            aria-label={t('Nhóm theo thuộc tính')}
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value)}
           >
-            <option value="">Nhóm: Không</option>
+            <option value="">{t('Nhóm: Không')}</option>
             {groupableCols.map((c) => (
-              <option key={c.key} value={c.key}>Nhóm: {c.key}</option>
+              <option key={c.key} value={c.key}>{t('Nhóm: {key}', { key: c.key })}</option>
             ))}
           </select>
         )}
 
-        <input className="db-filter" type="search" aria-label="Lọc database" placeholder="Lọc…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="db-filter" type="search" aria-label={t('Lọc database')} placeholder={t('Lọc…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <button type="button" className="btn-primary db-new" onClick={() => add()}>
-          <Icon name="plus" size={14} />Mới
+          <Icon name="plus" size={14} />{t('Mới')}
         </button>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
@@ -308,7 +309,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
                         {gKey ? (
                           <span className={`prop-pill pill-${pillTone(gKey)}`}>{gKey}</span>
                         ) : (
-                          <span className="muted">Chưa phân loại</span>
+                          <span className="muted">{t('Chưa phân loại')}</span>
                         )}
                         <span className="badge">{list.length}</span>
                       </button>
@@ -317,7 +318,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
                       <table className="db-table">
                         <thead>
                           <tr>
-                            <th>{sortBtn('', 'Tên', 'Aa')}</th>
+                            <th>{sortBtn('', t('Tên'), 'Aa')}</th>
                             {cols.map((c) => <th key={c.key}>{sortBtn(c.key, c.key, TYPES.find(([t]) => t === c.type)![2])}</th>)}
                             <th className="db-addcol">{all.length > 0 && <AddProp onAdd={addCol} />}</th>
                           </tr>
@@ -333,7 +334,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
             <table className="db-table">
               <thead>
                 <tr>
-                  <th>{sortBtn('', 'Tên', 'Aa')}</th>
+                  <th>{sortBtn('', t('Tên'), 'Aa')}</th>
                   {cols.map((c) => <th key={c.key}>{sortBtn(c.key, c.key, TYPES.find(([t]) => t === c.type)![2])}</th>)}
                   <th className="db-addcol">{all.length > 0 && <AddProp onAdd={addCol} />}</th>
                 </tr>
@@ -346,7 +347,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
                       <div className="db-foot">
                         <button type="button" className="btn-subtle db-foot-add" onClick={() => add()}>
                           <Icon name="plus" size={13} />
-                          <span>Thêm trang mới</span>
+                          <span>{t('Thêm trang mới')}</span>
                         </button>
                         <span className="db-count">COUNT {shown.length}</span>
                       </div>
@@ -358,7 +359,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
           )}
           {rows && shown.length === 0 && (
             <p className="db-empty">
-              {all.length ? 'Không có hàng nào khớp bộ lọc.' : 'Chưa có hàng nào. Bấm "Mới" để thêm ghi chú đầu tiên.'}
+              {all.length ? t('Không có hàng nào khớp bộ lọc.') : t('Chưa có hàng nào. Bấm "Mới" để thêm ghi chú đầu tiên.')}
             </p>
           )}
         </div>
@@ -389,7 +390,7 @@ function TitleInput({ value, autoFocus, onCommit }: { value: string; autoFocus: 
   const [v, setV] = useState(value);
   return (
     <input
-      className="db-title-input" aria-label={`Tên ${value}`} value={v} autoFocus={autoFocus} spellCheck={false}
+      className="db-title-input" aria-label={t('Tên {name}', { name: value })} value={v} autoFocus={autoFocus} spellCheck={false}
       onChange={(e) => setV(e.target.value)} onBlur={() => v !== value && onCommit(v)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
@@ -422,11 +423,11 @@ function Board({ rows, statusKey, boardType, cols, title, onMove, onAdd }: {
         const list = rows.filter((r) => val(r) === g);
         return (
           <section
-            key={g || '-'} className={`db-col${over === g ? ' is-over' : ''}`} aria-label={g || 'Chưa phân loại'}
+            key={g || '-'} className={`db-col${over === g ? ' is-over' : ''}`} aria-label={g || t('Chưa phân loại')}
             onDragOver={(e) => { e.preventDefault(); setOver(g); }} onDragLeave={() => setOver(null)} onDrop={drop(g)}
           >
             <h4 className={`db-col-head s-${STATUSES.indexOf(g)}`}>
-              {g ? <span className={`prop-pill pill-${pillTone(g)}`}>{g}</span> : <span>Chưa phân loại</span>}
+              {g ? <span className={`prop-pill pill-${pillTone(g)}`}>{g}</span> : <span>{t('Chưa phân loại')}</span>}
               <span className="badge">{list.length}</span>
             </h4>
             {list.map((r) => (
@@ -451,13 +452,13 @@ function Board({ rows, statusKey, boardType, cols, title, onMove, onAdd }: {
                     <span key={c.key} className="db-card-meta">
                       {c.type === 'date'
                         ? <><Icon name="calendar" size={12} />{p.value.split('-').reverse().join('/')}</>
-                        : p.items.map((t) => <span key={t} className={`prop-tag pill-${pillTone(t)}`}>{t}</span>)}
+                        : p.items.map((tag) => <span key={tag} className={`prop-tag pill-${pillTone(tag)}`}>{tag}</span>)}
                     </span>
                   );
                 })}
               </article>
             ))}
-            {g && <button type="button" className="btn-subtle db-col-add" onClick={() => onAdd(g)}><Icon name="plus" size={14} />Mới</button>}
+            {g && <button type="button" className="btn-subtle db-col-add" onClick={() => onAdd(g)}><Icon name="plus" size={14} />{t('Mới')}</button>}
           </section>
         );
       })}

@@ -64,7 +64,7 @@ export async function syncDocProject(docId: DocId, dir: string, projects: Projec
     const doc = await api.docRead(docId);
     let next = setProp(
       doc.content,
-      'Dự án',
+      'Dự án', // i18n-ignore: property name in notes
       project ? { type: 'text', value: project.name, items: [] } : null,
     );
     next = setProp(

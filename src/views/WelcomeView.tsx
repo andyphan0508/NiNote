@@ -4,6 +4,7 @@ import { setState } from '../lib/store';
 import type { Route } from '../lib/store';
 import type { RecentWorkspace } from '../lib/types';
 import { Icon } from '../ui';
+import { errText, t } from '../lib/i18n';
 
 type Pending = { kind: 'exists' | 'init'; path: string } | null;
 
@@ -25,7 +26,7 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
     } catch (e) {
       if (isCmdError(e) && e.code === 'already_exists' && action === 'create') setPending({ kind: 'exists', path });
       else if (isCmdError(e) && e.code === 'not_found' && action === 'open') setPending({ kind: 'init', path });
-      else setError(isCmdError(e) ? e.message : String(e));
+      else setError(errText(e));
     }
   }
 
@@ -41,13 +42,13 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
           <img src="/logo.svg" alt="" className="brand-logo-img" width={44} height={44} />
           <div>
             <h1>NiNote <span className="brand-ver">0.1a</span></h1>
-            <p className="muted">Ghi chú Markdown ngay trên máy của bạn — riêng tư, không cần mạng.</p>
+            <p className="muted">{t('Ghi chú Markdown ngay trên máy của bạn — riêng tư, không cần mạng.')}</p>
           </div>
         </div>
 
         <div className="welcome-actions">
-          <button className="btn-primary" onClick={() => void pickAnd('create')}><Icon name="plus" />Tạo workspace</button>
-          <button onClick={() => void pickAnd('open')}><Icon name="folder" />Mở workspace</button>
+          <button className="btn-primary" onClick={() => void pickAnd('create')}><Icon name="plus" />{t('Tạo workspace')}</button>
+          <button onClick={() => void pickAnd('open')}><Icon name="folder" />{t('Mở workspace')}</button>
         </div>
 
         {error && <p role="alert" className="error">{error}</p>}
@@ -55,8 +56,8 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
           <div role="alert" className="msg msg-warning">
             <Icon name="warning" />
             <div className="msg-body">
-              <span>Thư mục này đã là workspace.</span>
-              <div className="btn-group"><button className="btn-primary" onClick={() => void run('open', pending.path)}>Mở</button></div>
+              <span>{t('Thư mục này đã là workspace.')}</span>
+              <div className="btn-group"><button className="btn-primary" onClick={() => void run('open', pending.path)}>{t('Mở')}</button></div>
             </div>
           </div>
         )}
@@ -64,22 +65,22 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
           <div role="alert" className="msg">
             <Icon name="info" />
             <div className="msg-body">
-              <span>Thư mục này chưa phải workspace. Các file .md hiện có sẽ không bị sửa.</span>
-              <div className="btn-group"><button className="btn-primary" onClick={() => void run('create', pending.path)}>Khởi tạo ở đây</button></div>
+              <span>{t('Thư mục này chưa phải workspace. Các file .md hiện có sẽ không bị sửa.')}</span>
+              <div className="btn-group"><button className="btn-primary" onClick={() => void run('create', pending.path)}>{t('Khởi tạo ở đây')}</button></div>
             </div>
           </div>
         )}
 
         {recent.length > 0 && (
           <section className="section">
-            <h2>Gần đây</h2>
+            <h2>{t('Gần đây')}</h2>
             <ul className="recent">
               {recent.map((r) => (
                 <li key={r.root}>
                   <button disabled={!r.exists} onClick={() => void run('open', r.root)} title={r.root}>
                     {r.name}
                   </button>
-                  <span className="path">{r.exists ? r.root : `${r.root} (không còn tồn tại)`}</span>
+                  <span className="path">{r.exists ? r.root : `${r.root} (${t('không còn tồn tại')})`}</span>
                 </li>
               ))}
             </ul>

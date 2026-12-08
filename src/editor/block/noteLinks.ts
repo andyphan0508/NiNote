@@ -3,6 +3,7 @@ import { PluginKey } from '@tiptap/pm/state';
 import Suggestion from '@tiptap/suggestion';
 import { fold } from './blocks';
 import { listMenu } from './ui';
+import { t } from '../../lib/i18n';
 
 export interface NoteRef {
   title: string;
@@ -88,7 +89,7 @@ export const NoteLink = Extension.create<{ links: NoteLinks | null }>({
             .run();
         },
         render: () => {
-          const m = listMenu<NoteRef>((n) => [n.title, n.path, n.path], 'Không có ghi chú phù hợp', 'np-notes')();
+          const m = listMenu<NoteRef>((n) => [n.title, n.path, n.path], t('Không có ghi chú phù hợp'), 'np-notes')();
           return { ...m, onExit: () => { cache = null; m.onExit(); } };
         },
       }),

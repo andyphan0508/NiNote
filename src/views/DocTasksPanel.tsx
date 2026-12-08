@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import type { Task } from '../lib/types';
 import { Lozenge } from '../ui';
+import { errText, t } from '../lib/i18n';
 
-const msg = (e: unknown) => (isCmdError(e) ? e.message : String(e));
+const msg = errText;
 
 export default function DocTasksPanel({
   docId,
@@ -58,20 +59,20 @@ export default function DocTasksPanel({
 
   const open = tasks.filter((t) => t.status !== 'done').length;
   return (
-    <aside className="doc-side" aria-label="Công việc của note">
+    <aside className="doc-side" aria-label={t('Công việc của note')}>
       <div className="section-title">
-        <h2>Công việc</h2>
+        <h2>{t('Công việc')}</h2>
         {tasks.length > 0 && <span className="badge">{open}/{tasks.length}</span>}
       </div>
       {project && (
-        <div className="task-scope-tabs" role="tablist" aria-label="Phạm vi công việc">
+        <div className="task-scope-tabs" role="tablist" aria-label={t('Phạm vi công việc')}>
           <button
             type="button"
             role="tab"
             aria-selected={scope === 'doc'}
             onClick={() => setScope('doc')}
           >
-            Ghi chú này
+            {t('Ghi chú này')}
           </button>
           <button
             type="button"
@@ -79,40 +80,40 @@ export default function DocTasksPanel({
             aria-selected={scope === 'project'}
             onClick={() => setScope('project')}
           >
-            Dự án: {project.name}
+            {t('Dự án: {name}', { name: project.name })}
           </button>
         </div>
       )}
       <ul className="list">
-        {tasks.map((t) => (
-          <li key={t.id}>
+        {tasks.map((task) => (
+          <li key={task.id}>
             <label className="check-row">
               <input
                 type="checkbox"
-                checked={t.status === 'done'}
-                onChange={() => void run(() => api.taskUpdate(t.id, { ...t, status: t.status === 'done' ? 'todo' : 'done' }))}
+                checked={task.status === 'done'}
+                onChange={() => void run(() => api.taskUpdate(task.id, { ...task, status: task.status === 'done' ? 'todo' : 'done' }))}
               />
-              <span className={t.status === 'done' ? 'done-title' : undefined}>{t.title}</span>
+              <span className={task.status === 'done' ? 'done-title' : undefined}>{task.title}</span>
             </label>
-            {t.status === 'doing' && <Lozenge appearance="inprogress">Đang làm</Lozenge>}
+            {task.status === 'doing' && <Lozenge appearance="inprogress">{t('Đang làm')}</Lozenge>}
           </li>
         ))}
         {tasks.length === 0 && (
           <li className="list-empty">
             {scope === 'project' && project
-              ? `Chưa có công việc trong dự án ${project.name}.`
-              : 'Chưa có công việc cho note này.'}
+              ? t('Chưa có công việc trong dự án {name}.', { name: project.name })
+              : t('Chưa có công việc cho note này.')}
           </li>
         )}
       </ul>
       <form className="inline-form" onSubmit={add}>
         <input
-          aria-label="Công việc mới cho note"
-          placeholder={scope === 'project' && project ? `Thêm việc vào ${project.name}…` : 'Thêm công việc…'}
+          aria-label={t('Công việc mới cho note')}
+          placeholder={scope === 'project' && project ? t('Thêm việc vào {name}…', { name: project.name }) : t('Thêm công việc…')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <button type="submit">Thêm</button>
+        <button type="submit">{t('Thêm')}</button>
       </form>
       {error && <p role="alert">{error}</p>}
     </aside>

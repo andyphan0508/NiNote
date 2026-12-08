@@ -1,64 +1,138 @@
 import { useSyncExternalStore } from 'react';
+import { tk } from './tk';
 
+/**
+ * App-wide settings (look, language, reminders, updates). Kept in localStorage and mirrored onto <html> as data-*
+ * attributes, so CSS does the restyling and the first paint is already right.
+ */
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type AccentId = 'blue' | 'indigo' | 'emerald' | 'rose' | 'amber' | 'slate';
 export type SidebarStyle = 'soft' | 'accent-focus' | 'accent-sidebar';
+export type Lang = 'vi' | 'en';
+export type UiStyle = 'default' | 'minimal' | 'dev';
+export type Motion = 'system' | 'on' | 'off';
+export type Zoom = 'sm' | 'md' | 'lg';
+export type UiFont = 'inter' | 'system' | 'mono';
+export type NoteFont = 'sans' | 'serif' | 'mono';
+export type NoteWidth = 'normal' | 'wide' | 'full';
+export type Density = 'comfortable' | 'compact';
 
 export interface ThemeState {
   mode: ThemeMode;
   accent: AccentId;
   sidebarStyle: SidebarStyle;
   sidebarCollapsed: boolean;
+  lang: Lang;
+  uiStyle: UiStyle;
+  icons: boolean;
+  motion: Motion;
+  smoothFont: boolean;
+  zoom: Zoom;
+  uiFont: UiFont;
+  noteFont: NoteFont;
+  noteWidth: NoteWidth;
+  density: Density;
+  /** deadline reminders (bell + dashboard strip) */
+  remind: boolean;
+  /** also as macOS / Windows notifications */
+  osNotify: boolean;
+  /** how far ahead "sắp đến hạn" reaches for reminders, in days (0 = today only) */
+  remindAhead: 0 | 1 | 3;
+  remindEveryMin: 15 | 30 | 60;
+  /** a notice when files changed on disk */
+  syncNotices: boolean;
+  /** reopen the last workspace on launch */
+  reopenLast: boolean;
+  /** look for a newer release on GitHub at launch */
+  updateCheck: boolean;
 }
 
 export const ACCENTS: { id: AccentId; label: string; swatch: string }[] = [
-  { id: 'blue', label: 'Xanh dương', swatch: '#2563eb' },
-  { id: 'indigo', label: 'Tím Indigo', swatch: '#4f46e5' },
-  { id: 'emerald', label: 'Ngọc lục bảo', swatch: '#059669' },
-  { id: 'rose', label: 'Hồng san hô', swatch: '#e11d48' },
-  { id: 'amber', label: 'Cam hổ phách', swatch: '#d97706' },
-  { id: 'slate', label: 'Xám chì', swatch: '#334155' },
+  { id: 'blue', label: tk('Xanh dương'), swatch: '#2563eb' },
+  { id: 'indigo', label: tk('Tím Indigo'), swatch: '#4f46e5' },
+  { id: 'emerald', label: tk('Ngọc lục bảo'), swatch: '#059669' },
+  { id: 'rose', label: tk('Hồng san hô'), swatch: '#e11d48' },
+  { id: 'amber', label: tk('Cam hổ phách'), swatch: '#d97706' },
+  { id: 'slate', label: tk('Xám chì'), swatch: '#334155' },
 ];
 
 export const SIDEBAR_STYLES: { id: SidebarStyle; label: string; desc: string }[] = [
-  { id: 'soft', label: 'Tối giản', desc: 'Sidebar trung tính, mục chọn nổi nhẹ' },
-  { id: 'accent-focus', label: 'Focus màu chủ đạo', desc: 'Mục đang chọn nổi bật bằng màu chủ đạo' },
-  { id: 'accent-sidebar', label: 'Sidebar chủ đạo + Blur', desc: 'Sidebar màu chủ đạo, mục chọn hiệu ứng kính mờ' },
+  { id: 'soft', label: tk('Tối giản'), desc: tk('Sidebar trung tính, mục chọn nổi nhẹ') },
+  { id: 'accent-focus', label: tk('Focus màu chủ đạo'), desc: tk('Mục đang chọn nổi bật bằng màu chủ đạo') },
+  { id: 'accent-sidebar', label: tk('Sidebar chủ đạo + Blur'), desc: tk('Sidebar màu chủ đạo, mục chọn hiệu ứng kính mờ') },
 ];
 
-const KEY = 'ninote.theme.v1';
-const DEFAULTS: ThemeState = {
+export const DEFAULTS: ThemeState = {
   mode: 'system',
   accent: 'blue',
   sidebarStyle: 'accent-focus',
   sidebarCollapsed: false,
+  lang: 'vi',
+  uiStyle: 'default',
+  icons: true,
+  motion: 'system',
+  smoothFont: true,
+  zoom: 'md',
+  uiFont: 'inter',
+  noteFont: 'sans',
+  noteWidth: 'normal',
+  density: 'comfortable',
+  remind: true,
+  osNotify: true,
+  remindAhead: 1,
+  remindEveryMin: 30,
+  syncNotices: true,
+  reopenLast: true,
+  updateCheck: false,
 };
 
-function load(): ThemeState {
+/** allowed values of every enum setting (booleans only need the type check) */
+const CHOICES: { [K in keyof ThemeState]?: readonly ThemeState[K][] } = {
+  mode: ['system', 'light', 'dark'],
+  accent: ACCENTS.map((a) => a.id),
+  sidebarStyle: SIDEBAR_STYLES.map((s) => s.id),
+  lang: ['vi', 'en'],
+  uiStyle: ['default', 'minimal', 'dev'],
+  motion: ['system', 'on', 'off'],
+  zoom: ['sm', 'md', 'lg'],
+  uiFont: ['inter', 'system', 'mono'],
+  noteFont: ['sans', 'serif', 'mono'],
+  noteWidth: ['normal', 'wide', 'full'],
+  density: ['comfortable', 'compact'],
+  remindAhead: [0, 1, 3],
+  remindEveryMin: [15, 30, 60],
+};
+
+const KEY = 'ninote.theme.v1';
+
+export function parseSettings(raw: string | null | undefined): ThemeState {
+  let parsed: Record<string, unknown> = {};
   try {
-    const raw = globalThis.localStorage?.getItem(KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = JSON.parse(raw) as Partial<ThemeState>;
-    return {
-      mode: parsed.mode === 'light' || parsed.mode === 'dark' || parsed.mode === 'system' ? parsed.mode : DEFAULTS.mode,
-      accent: ACCENTS.some((a) => a.id === parsed.accent) ? parsed.accent! : DEFAULTS.accent,
-      sidebarStyle: SIDEBAR_STYLES.some((s) => s.id === parsed.sidebarStyle) ? parsed.sidebarStyle! : DEFAULTS.sidebarStyle,
-      sidebarCollapsed: typeof parsed.sidebarCollapsed === 'boolean' ? parsed.sidebarCollapsed : DEFAULTS.sidebarCollapsed,
-    };
+    parsed = raw ? JSON.parse(raw) : {};
   } catch {
-    return DEFAULTS;
+    // corrupt: defaults
   }
+  const out = { ...DEFAULTS } as Record<string, unknown>;
+  for (const k of Object.keys(DEFAULTS) as (keyof ThemeState)[]) {
+    const v = parsed?.[k];
+    const ok = CHOICES[k] ? (CHOICES[k] as readonly unknown[]).includes(v) : typeof v === typeof DEFAULTS[k];
+    if (ok) out[k] = v;
+  }
+  return out as unknown as ThemeState;
 }
 
-let state: ThemeState = load();
+let state: ThemeState = parseSettings(globalThis.localStorage?.getItem(KEY));
 const listeners = new Set<() => void>();
+
+const ATTRS = ['mode', 'accent', 'sidebarStyle', 'uiStyle', 'motion', 'zoom', 'uiFont', 'noteFont', 'noteWidth', 'density'] as const;
 
 export function applyTheme(t: ThemeState = state) {
   const root = globalThis.document?.documentElement;
   if (!root) return;
-  root.dataset.themeMode = t.mode;
-  root.dataset.accent = t.accent;
-  root.dataset.sidebarStyle = t.sidebarStyle;
+  for (const k of ATTRS) root.dataset[k === 'mode' ? 'themeMode' : k] = t[k];
+  root.dataset.icons = t.icons ? 'on' : 'off';
+  root.dataset.smoothFont = t.smoothFont ? 'on' : 'off';
+  root.lang = t.lang;
 }
 
 export function setTheme(patch: Partial<ThemeState>) {
@@ -71,6 +145,9 @@ export function setTheme(patch: Partial<ThemeState>) {
   applyTheme(state);
   listeners.forEach((fn) => fn());
 }
+
+/** back to defaults, keeping where the sidebar is */
+export const resetTheme = () => setTheme({ ...DEFAULTS, sidebarCollapsed: state.sidebarCollapsed });
 
 export function getTheme(): ThemeState {
   return state;

@@ -16,13 +16,14 @@ import type { Project, Task, TaskStatus } from '../lib/types';
 import { Icon, PRIORITY } from '../ui';
 import { localDay } from './DashboardView';
 import DbNoteModal from './DbNoteModal';
+import { errText, locale, t, tk } from '../lib/i18n';
 
 type ViewMode = 'month' | 'timeline';
 type FilterKind = 'all' | 'range' | 'task' | 'note';
 
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const TASK_STATUS_LABEL: Record<TaskStatus, string> = { todo: 'Cần làm', doing: 'Đang làm', done: 'Xong' };
-const msg = (e: unknown) => (isCmdError(e) ? e.message : String(e));
+const WEEKDAYS = [tk('T2'), tk('T3'), tk('T4'), tk('T5'), tk('T6'), tk('T7'), tk('CN')];
+const TASK_STATUS_LABEL: Record<TaskStatus, string> = { todo: tk('Cần làm'), doing: tk('Đang làm'), done: tk('Xong') };
+const msg = errText;
 
 export default function CalendarView(_props: { route: Extract<Route, { name: 'calendar' }> }) {
   const docsVersion = useAppState((s) => s.docsVersion);
@@ -95,7 +96,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
     e.preventDefault();
     if (!creating) return;
     const title = creating.title.trim();
-    if (!title) return setError('Vui lòng nhập tiêu đề lịch.');
+    if (!title) return setError(t('Vui lòng nhập tiêu đề lịch.'));
     setError(null);
     try {
       const proj = creating.projectId ? projects.find((p) => p.id === Number(creating.projectId)) ?? null : null;
@@ -109,12 +110,12 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
       } else {
         const start = creating.startDate || today;
         const end = creating.endDate && creating.endDate >= start ? creating.endDate : start;
-        const safe = fileTitle(title) || 'Lịch mới';
+        const safe = fileTitle(title) || t('Lịch mới');
         const dir = proj ? `${proj.folder}/` : '';
         let content = `# ${title}\n\n`;
-        content = setProp(content, 'Thời gian', { type: 'range', value: `${start}..${end}`, items: [] });
-        content = setProp(content, 'Trạng thái', { type: 'status', value: 'Chưa bắt đầu', items: [] });
-        if (proj) content = setProp(content, 'Dự án', { type: 'text', value: proj.name, items: [] });
+        content = setProp(content, 'Thời gian', { type: 'range', value: `${start}..${end}`, items: [] }); // i18n-ignore: property names/values are note data
+        content = setProp(content, 'Trạng thái', { type: 'status', value: 'Chưa bắt đầu', items: [] }); // i18n-ignore
+        if (proj) content = setProp(content, 'Dự án', { type: 'text', value: proj.name, items: [] }); // i18n-ignore
         let created = false;
         for (let i = 1; !created; i++) {
           const path = `${dir}${i === 1 ? safe : `${safe} ${i}`}.md`;
@@ -178,33 +179,33 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
     else if (it.rawTask) setEditTask(it.rawTask);
   };
 
-  const monthTitle = `Tháng ${month + 1}, ${year}`;
+  const monthTitle = locale() === 'vi-VN' ? `Tháng ${month + 1}, ${year}` : new Date(year, month, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }); // i18n-ignore
 
   return (
     <section aria-labelledby="cal-h" className="page cal-page">
       <header className="cal-header">
         <div className="cal-header-left">
-          <h1 id="cal-h">Lịch làm việc</h1>
-          <span className="badge">{monthItems.length} mục</span>
+          <h1 id="cal-h">{t('Lịch làm việc')}</h1>
+          <span className="badge">{t('{n} mục', { n: monthItems.length })}</span>
         </div>
 
         <div className="cal-header-center">
           <div className="cal-nav">
-            <button type="button" className="icon-btn" aria-label="Tháng trước" onClick={() => stepMonth(-1)}>
+            <button type="button" className="icon-btn" aria-label={t('Tháng trước')} onClick={() => stepMonth(-1)}>
               <span style={{ transform: 'rotate(180deg)', display: 'inline-flex' }}><Icon name="chevron" size={14} /></span>
             </button>
             <span className="cal-month-label">{monthTitle}</span>
-            <button type="button" className="icon-btn" aria-label="Tháng sau" onClick={() => stepMonth(1)}>
+            <button type="button" className="icon-btn" aria-label={t('Tháng sau')} onClick={() => stepMonth(1)}>
               <Icon name="chevron" size={14} />
             </button>
-            <button type="button" className="btn-subtle cal-today-btn" onClick={goToday}>Hôm nay</button>
+            <button type="button" className="btn-subtle cal-today-btn" onClick={goToday}>{t('Hôm nay')}</button>
           </div>
         </div>
 
         <div className="cal-header-right">
-          <div className="db-views" role="tablist" aria-label="Chế độ xem lịch">
+          <div className="db-views" role="tablist" aria-label={t('Chế độ xem lịch')}>
             <button type="button" role="tab" aria-selected={view === 'month'} onClick={() => setView('month')}>
-              Lịch tháng
+              {t('Lịch tháng')}
             </button>
             <button type="button" role="tab" aria-selected={view === 'timeline'} onClick={() => setView('timeline')}>
               Timeline
@@ -212,17 +213,17 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
           </div>
           <button type="button" className="btn-primary" onClick={() => openCreate()}>
             <Icon name="plus" size={14} />
-            Đặt lịch
+            {t('Đặt lịch')}
           </button>
         </div>
       </header>
 
-      <div className="cal-filters" role="group" aria-label="Lọc lịch">
+      <div className="cal-filters" role="group" aria-label={t('Lọc lịch')}>
         {([
-          ['all', 'Tất cả'],
-          ['range', 'Khoảng thời gian'],
-          ['task', 'Công việc'],
-          ['note', 'Ghi chú'],
+          ['all', t('Tất cả')],
+          ['range', t('Khoảng thời gian')],
+          ['task', t('Công việc')],
+          ['note', t('Ghi chú')],
         ] as [FilterKind, string][]).map(([id, label]) => (
           <button
             key={id}
@@ -239,12 +240,12 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
       {error && <p role="alert" className="error">{error}</p>}
 
       {loading ? (
-        <div className="card cal-empty muted">Đang tải lịch làm việc…</div>
+        <div className="card cal-empty muted">{t('Đang tải lịch làm việc…')}</div>
       ) : view === 'month' ? (
-        <div className="card cal-grid-card" aria-label="Lịch tháng">
+        <div className="card cal-grid-card" aria-label={t('Lịch tháng')}>
           <div className="cal-weekdays" aria-hidden>
             {WEEKDAYS.map((w, i) => (
-              <span key={w} className={i >= 5 ? 'is-weekend' : undefined}>{w}</span>
+              <span key={w} className={i >= 5 ? 'is-weekend' : undefined}>{t(w)}</span>
             ))}
           </div>
           <div className="cal-weeks">
@@ -268,8 +269,8 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                             <button
                               type="button"
                               className="icon-btn cal-day-add"
-                              aria-label={`Đặt lịch ngày ${day}`}
-                              title="Đặt lịch ngày này"
+                              aria-label={t('Đặt lịch ngày {day}', { day })}
+                              title={t('Đặt lịch ngày này')}
                               onClick={() => openCreate(day)}
                             >
                               <Icon name="plus" size={12} />
@@ -293,7 +294,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                               gridColumn: `${b.colStart + 1} / span ${b.colSpan}`,
                               gridRow: b.lane + 1,
                             }}
-                            title={`${b.item.title} (${isRange ? `${fmtShortDay(b.item.startDate)} → ${fmtShortDay(b.item.endDate)} · ${spanDays} ngày` : fmtShortDay(b.item.startDate)})`}
+                            title={`${b.item.title} (${isRange ? `${fmtShortDay(b.item.startDate)} → ${fmtShortDay(b.item.endDate)} · ${t('{n} ngày', { n: spanDays })}` : fmtShortDay(b.item.startDate)})`}
                             onClick={() => openItem(b.item)}
                           >
                             <span className="cal-bar-icon" aria-hidden>
@@ -314,11 +315,11 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
           </div>
         </div>
       ) : (
-        <div className="card tl-card" aria-label="Dòng thời gian">
+        <div className="card tl-card" aria-label={t('Dòng thời gian')}>
           <div className="tl-scroll">
             <div className="tl-grid" style={{ '--days': monthDays.length } as React.CSSProperties}>
               <div className="tl-head-row">
-                <div className="tl-label-col tl-head-label">Công việc / Ghi chú</div>
+                <div className="tl-label-col tl-head-label">{t('Công việc / Ghi chú')}</div>
                 <div className="tl-days-head">
                   {monthDays.map((d) => {
                     const dt = new Date(year, month, Number(d.slice(8)));
@@ -335,7 +336,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
 
               {monthItems.length === 0 ? (
                 <div className="cal-empty muted">
-                  Chưa có mục nào có hạn hoặc khoảng thời gian trong {monthTitle.toLowerCase()}. Bấm <strong>Đặt lịch</strong> để thêm mới.
+                  {t('Chưa có mục nào có hạn hoặc khoảng thời gian trong {month}.', { month: monthTitle.toLowerCase() })} {t('Bấm')} <strong>{t('Đặt lịch')}</strong> {t('để thêm mới.')}
                 </div>
               ) : (
                 monthItems.map((it) => {
@@ -375,7 +376,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                           type="button"
                           className={`tl-bar tone-${it.tone}${isRange ? ' is-range' : ''}${it.startDate < monthStart ? ' cont-l' : ''}${it.endDate > monthEnd ? ' cont-r' : ''}`}
                           style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                          title={`${it.title} (${fmtShortDay(it.startDate)}${isRange ? ` → ${fmtShortDay(it.endDate)} · ${dur} ngày` : ''})`}
+                          title={`${it.title} (${fmtShortDay(it.startDate)}${isRange ? ` → ${fmtShortDay(it.endDate)} · ${t('{n} ngày', { n: dur })}` : ''})`}
                           onClick={() => openItem(it)}
                         >
                           <span className="tl-bar-text">{it.title}</span>
@@ -399,25 +400,25 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
             onSubmit={submitCreate}
             role="dialog"
             aria-modal="true"
-            aria-label="Đặt lịch mới"
+            aria-label={t('Đặt lịch mới')}
             className="modal"
             onKeyDown={(e) => e.key === 'Escape' && setCreating(null)}
           >
             <div className="modal-head">
-              <h2>Đặt lịch mới</h2>
-              <button type="button" className="icon-btn" aria-label="Đóng" onClick={() => setCreating(null)}>
+              <h2>{t('Đặt lịch mới')}</h2>
+              <button type="button" className="icon-btn" aria-label={t('Đóng')} onClick={() => setCreating(null)}>
                 <Icon name="close" />
               </button>
             </div>
             <div className="modal-body">
-              <div className="task-scope-tabs" role="tablist" aria-label="Loại lịch">
+              <div className="task-scope-tabs" role="tablist" aria-label={t('Loại lịch')}>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={creating.kind === 'note'}
                   onClick={() => setCreating({ ...creating, kind: 'note' })}
                 >
-                  Khoảng thời gian (Ghi chú)
+                  {t('Khoảng thời gian (Ghi chú)')}
                 </button>
                 <button
                   type="button"
@@ -425,15 +426,15 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                   aria-selected={creating.kind === 'task'}
                   onClick={() => setCreating({ ...creating, kind: 'task' })}
                 >
-                  Deadline (Công việc)
+                  {t('Deadline (Công việc)')}
                 </button>
               </div>
 
               <label className="field">
-                Tiêu đề
+                {t('Tiêu đề')}
                 <input
                   autoFocus
-                  placeholder={creating.kind === 'note' ? 'VD: Sprint giao diện v0.2' : 'VD: Nộp báo cáo tuần'}
+                  placeholder={creating.kind === 'note' ? t('VD: Sprint giao diện v0.2') : t('VD: Nộp báo cáo tuần')}
                   value={creating.title}
                   onChange={(e) => setCreating({ ...creating, title: e.target.value })}
                 />
@@ -442,7 +443,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
               {creating.kind === 'note' ? (
                 <div className="grid-2">
                   <label className="field">
-                    Ngày bắt đầu
+                    {t('Ngày bắt đầu')}
                     <input
                       type="date"
                       value={creating.startDate}
@@ -453,7 +454,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                     />
                   </label>
                   <label className="field">
-                    Ngày kết thúc
+                    {t('Ngày kết thúc')}
                     <input
                       type="date"
                       min={creating.startDate}
@@ -465,7 +466,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
               ) : (
                 <div className="grid-2">
                   <label className="field">
-                    Hạn hoàn thành
+                    {t('Hạn hoàn thành')}
                     <input
                       type="date"
                       value={creating.startDate}
@@ -473,31 +474,31 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                     />
                   </label>
                   <label className="field">
-                    Ưu tiên
+                    {t('Ưu tiên')}
                     <select
                       value={creating.priority}
                       onChange={(e) => setCreating({ ...creating, priority: Number(e.target.value) })}
                     >
-                      {PRIORITY.map((p, n) => <option key={n} value={n}>{p.label}</option>)}
+                      {PRIORITY.map((p, n) => <option key={n} value={n}>{t(p.label)}</option>)}
                     </select>
                   </label>
                 </div>
               )}
 
               <label className="field">
-                Dự án
+                {t('Dự án')}
                 <select
                   value={creating.projectId}
                   onChange={(e) => setCreating({ ...creating, projectId: e.target.value })}
                 >
-                  <option value="">Không thuộc dự án</option>
+                  <option value="">{t('Không thuộc dự án')}</option>
                   {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </label>
             </div>
             <div className="modal-foot">
-              <button type="button" className="btn-subtle" onClick={() => setCreating(null)}>Huỷ</button>
-              <button type="submit" className="btn-primary">Lưu vào lịch</button>
+              <button type="button" className="btn-subtle" onClick={() => setCreating(null)}>{t('Huỷ')}</button>
+              <button type="submit" className="btn-primary">{t('Lưu vào lịch')}</button>
             </div>
           </form>
         </>
@@ -511,35 +512,35 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
             onSubmit={saveTask}
             role="dialog"
             aria-modal="true"
-            aria-label="Sửa công việc trên lịch"
+            aria-label={t('Sửa công việc trên lịch')}
             className="modal"
             onKeyDown={(e) => e.key === 'Escape' && setEditTask(null)}
           >
             <div className="modal-head">
-              <h2>Sửa công việc</h2>
-              <button type="button" className="icon-btn" aria-label="Đóng" onClick={() => setEditTask(null)}>
+              <h2>{t('Sửa công việc')}</h2>
+              <button type="button" className="icon-btn" aria-label={t('Đóng')} onClick={() => setEditTask(null)}>
                 <Icon name="close" />
               </button>
             </div>
             <div className="modal-body">
               <label className="field">
-                Tiêu đề
+                {t('Tiêu đề')}
                 <input autoFocus value={editTask.title} onChange={(e) => setEditTask({ ...editTask, title: e.target.value })} />
               </label>
               <div className="grid-2">
                 <label className="field">
-                  Trạng thái
+                  {t('Trạng thái')}
                   <select
                     value={editTask.status}
                     onChange={(e) => setEditTask({ ...editTask, status: e.target.value as TaskStatus })}
                   >
                     {(Object.keys(TASK_STATUS_LABEL) as TaskStatus[]).map((s) => (
-                      <option key={s} value={s}>{TASK_STATUS_LABEL[s]}</option>
+                      <option key={s} value={s}>{t(TASK_STATUS_LABEL[s])}</option>
                     ))}
                   </select>
                 </label>
                 <label className="field">
-                  Hạn hoàn thành
+                  {t('Hạn hoàn thành')}
                   <input
                     type="date"
                     value={editTask.dueDate ?? ''}
@@ -548,13 +549,13 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
                 </label>
               </div>
               <label className="field">
-                Ghi chú
+                {t('Ghi chú')}
                 <textarea value={editTask.notes} onChange={(e) => setEditTask({ ...editTask, notes: e.target.value })} />
               </label>
             </div>
             <div className="modal-foot">
-              <button type="button" className="btn-subtle" onClick={() => setEditTask(null)}>Huỷ</button>
-              <button type="submit" className="btn-primary">Lưu</button>
+              <button type="button" className="btn-subtle" onClick={() => setEditTask(null)}>{t('Huỷ')}</button>
+              <button type="submit" className="btn-primary">{t('Lưu')}</button>
             </div>
           </form>
         </>
@@ -564,7 +565,7 @@ export default function CalendarView(_props: { route: Extract<Route, { name: 'ca
       {peekDocId !== null && (
         <DbNoteModal
           docId={peekDocId}
-          contextLabel="Lịch làm việc"
+          contextLabel={t('Lịch làm việc')}
           onClose={() => {
             setPeekDocId(null);
             void reload();

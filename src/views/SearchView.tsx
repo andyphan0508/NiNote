@@ -3,6 +3,7 @@ import { api } from '../lib/ipc';
 import { navigate, type Route } from '../lib/store';
 import type { SearchHit } from '../lib/types';
 import { Empty, Icon, PageHeader } from '../ui';
+import { t } from '../lib/i18n';
 
 /** Split a snippet on \u0002..\u0003 into text/<mark> nodes (no innerHTML). */
 function Snippet({ text }: { text: string }) {
@@ -59,24 +60,24 @@ export default function SearchView({ route }: { route: Extract<Route, { name: 's
   }, [q]);
 
   return (
-    <section aria-label="Tìm kiếm" className="page page-narrow">
-      <PageHeader title="Tìm kiếm" />
+    <section aria-label={t('Tìm kiếm')} className="page page-narrow">
+      <PageHeader title={t('Tìm kiếm')} />
       <div className="search-box">
         <Icon name="search" size={18} />
         <input
           type="search"
           autoFocus
-          aria-label="Tìm kiếm"
-          placeholder="Tìm trong ghi chú và công việc… (gõ không dấu cũng được)"
+          aria-label={t('Tìm kiếm')}
+          placeholder={t('Tìm trong ghi chú và công việc… (gõ không dấu cũng được)')}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
       {error && <p role="alert">{error}</p>}
       {!searched && !error && !q.trim() && (
-        <Empty icon="search">Gõ để tìm. Ví dụ <strong>ghi chu</strong> sẽ khớp <strong>ghi chú</strong>.</Empty>
+        <Empty icon="search">{t('Gõ để tìm. Ví dụ')} <strong>ghi chu</strong> {t('sẽ khớp')} <strong>{t('ghi chú')}</strong>.</Empty>
       )}
-      {searched && !error && hits.length === 0 && <Empty icon="search">Không tìm thấy kết quả.</Empty>}
+      {searched && !error && hits.length === 0 && <Empty icon="search">{t('Không tìm thấy kết quả.')}</Empty>}
       {hits.length > 0 && (
         <div className="card">
           <ul aria-live="polite" className="hits">
@@ -89,7 +90,7 @@ export default function SearchView({ route }: { route: Extract<Route, { name: 's
                 >
                   <span className="hit-icon"><Icon name={h.kind === 'doc' ? 'file' : 'tasks'} /></span>
                   <span className="hit-body">
-                    <span className="hit-title">{h.kind === 'doc' ? 'Ghi chú' : 'Công việc'}: {h.title}</span>
+                    <span className="hit-title">{h.kind === 'doc' ? t('Ghi chú') : t('Công việc')}: {h.title}</span>
                     <span className="hit-snippet"><Snippet text={h.snippet} /></span>
                   </span>
                 </button>

@@ -5,7 +5,7 @@ import ConflictBanner, { type Banner } from '../doc/ConflictBanner';
 import { createAutosaver, type Autosaver, type SaveState } from '../doc/autosave';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { createEditor, resolveHref, type EditorHandle } from '../editor';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import { onWsChanged } from '../lib/events';
 import { bumpDocs, getState, navigate, registerFlusher, useAppState, type Route } from '../lib/store';
 import type { DocMeta, Project } from '../lib/types';
@@ -17,11 +17,12 @@ import { resolveProjectPath, syncDocProject } from '../lib/projectMap';
 import { isFavorite, pushRecent, toggleFavorite, usePins } from '../lib/pins';
 import { Icon } from '../ui';
 import { fileTitle, retitle } from '../lib/titles';
+import { errText, t, tk } from '../lib/i18n';
 
 const LABEL: Record<SaveState, string> = {
-  clean: 'Đã lưu', dirty: 'Chưa lưu', saving: 'Đang lưu…', conflict: 'Xung đột', error: 'Lỗi khi lưu',
+  clean: tk('Đã lưu'), dirty: tk('Chưa lưu'), saving: tk('Đang lưu…'), conflict: tk('Xung đột'), error: tk('Lỗi khi lưu'),
 };
-const msg = (e: unknown) => (isCmdError(e) ? e.message : String(e));
+const msg = errText;
 
 interface Active { saver: Autosaver; editor: EditorHandle; meta: DocMeta; hash: string }
 type ToolPanel = 'props' | 'tasks' | 'links' | null;
@@ -80,7 +81,7 @@ function DocTitle({ meta, onCommit }: { meta: DocMeta; onCommit: (title: string)
   return (
     <h1 className="doc-title">
       <input
-        className="doc-title-input" aria-label="Tiêu đề ghi chú" value={value} placeholder="Không tiêu đề" spellCheck={false}
+        className="doc-title-input" aria-label={t('Tiêu đề ghi chú')} value={value} placeholder={t('Không tiêu đề')} spellCheck={false}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => void commit()}
         onKeyDown={(e) => {
@@ -130,16 +131,16 @@ function DocLocation({ meta, onMoved, onError }: { meta: DocMeta; onMoved: (m: D
   return (
     <div className="doc-location">
       <label>
-        <span className="doc-location-head"><Icon name="project" size={12} />Dự án</span>
-        <select aria-label="Dự án" value={project?.folder ?? ''} onChange={(e) => void move(e.target.value)}>
-          <option value="">Không thuộc dự án</option>
+        <span className="doc-location-head"><Icon name="project" size={12} />{t('Dự án')}</span>
+        <select aria-label={t('Dự án')} value={project?.folder ?? ''} onChange={(e) => void move(e.target.value)}>
+          <option value="">{t('Không thuộc dự án')}</option>
           {projects.map((p) => <option key={p.id} value={p.folder}>{p.name}</option>)}
         </select>
       </label>
       <label>
         <span className="doc-location-head"><Icon name="folder" size={12} />Category</span>
         <select aria-label="Category" disabled={!project} value={category} onChange={(e) => project && void move(e.target.value ? `${project.folder}/${e.target.value}` : project.folder)}>
-          <option value="">Không có category</option>
+          <option value="">{t('Không có category')}</option>
           {cats.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </label>
@@ -149,15 +150,15 @@ function DocLocation({ meta, onMoved, onError }: { meta: DocMeta; onMoved: (m: D
 
 /** Compact summary label for a property chip under the title. */
 function chipSummary(p: Prop): string {
-  if (p.type === 'check') return p.value === 'true' ? 'Đã chọn' : 'Chưa chọn';
-  if (p.type === 'tags') return p.items.length ? p.items.join(', ') : 'Trống';
+  if (p.type === 'check') return p.value === 'true' ? t('Đã chọn') : t('Chưa chọn');
+  if (p.type === 'tags') return p.items.length ? p.items.join(', ') : t('Trống');
   if (p.type === 'range') {
     const [s, e] = parseRange(p.value);
-    if (!s) return 'Trống';
+    if (!s) return t('Trống');
     const fmt = (d: string) => d.split('-').slice(1).reverse().join('/');
     return s === e ? fmt(s) : `${fmt(s)} → ${fmt(e)}`;
   }
-  return p.value || 'Trống';
+  return p.value || t('Trống');
 }
 
 export default function DocView({ route, embedded = false }: { route: Extract<Route, { name: 'doc' }>; embedded?: boolean }) {
@@ -215,7 +216,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
           open: async (path) => {
             const hit = (await api.docList()).find((d) => d.path.toLowerCase() === path.toLowerCase());
             if (hit) navigate({ name: 'doc', id: hit.id });
-            else setError(`Không tìm thấy ghi chú: ${path}`);
+            else setError(t('Không tìm thấy ghi chú: {path}', { path }));
           },
         },
         // images: files in `assets/` next to the note, shown through Tauri's asset protocol
@@ -371,7 +372,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
   };
   const setP = (key: string, v: PropValue | null, renameKey?: string) => void editFront((c) => setProp(c, key, v, renameKey));
   const addP = (type: PropValue['type']) => {
-    const base = { text: 'Văn bản', select: 'Phân loại', date: 'Ngày', range: 'Thời gian', status: 'Trạng thái', tags: 'Tags', check: 'Hộp kiểm' }[type];
+    const base = t({ text: 'Văn bản', select: 'Phân loại', date: 'Ngày', range: 'Thời gian', status: 'Trạng thái', tags: 'Tags', check: 'Hộp kiểm' }[type]); // i18n-ignore: keys listed in en/docs
     editFront((c) => setProp(c, freeKey(c, base), blank(type)));
   };
 
@@ -403,13 +404,13 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
         <div className="doc-topbar-actions">
           <span className={`save-state is-${save}`}>
             <span className={`status-dot status-${save}`} aria-hidden />
-            <span role="status" className="doc-save-state">{LABEL[save]}</span>
+            <span role="status" className="doc-save-state">{t(LABEL[save])}</span>
           </span>
 
           {ready && meta && (
             <ToolPopup
               open={panel === 'props'}
-              label="Thuộc tính ghi chú"
+              label={t('Thuộc tính ghi chú')}
               wide
               onClose={() => setPanel(null)}
               trigger={
@@ -420,19 +421,19 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                   onClick={() => togglePanel('props')}
                 >
                   <Icon name="sliders" size={14} />
-                  <span>Thuộc tính</span>
+                  <span>{t('Thuộc tính')}</span>
                   {front.props.length > 0 && <span className="badge">{front.props.length}</span>}
                 </button>
               }
             >
               <div className="doc-popup-head">
-                <h2>Thuộc tính &amp; Vị trí</h2>
-                <button type="button" className="icon-btn" aria-label="Đóng thuộc tính" onClick={() => setPanel(null)}>
+                <h2>{t('Thuộc tính & Vị trí')}</h2>
+                <button type="button" className="icon-btn" aria-label={t('Đóng thuộc tính')} onClick={() => setPanel(null)}>
                   <Icon name="close" size={14} />
                 </button>
               </div>
               <div className="doc-popup-section">
-                <span className="doc-popup-label">Vị trí lưu</span>
+                <span className="doc-popup-label">{t('Vị trí lưu')}</span>
                 <DocLocation
                   meta={meta}
                   onError={(e) => setError(msg(e))}
@@ -443,7 +444,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                 />
               </div>
               <div className="doc-popup-section">
-                <span className="doc-popup-label">Thuộc tính trang</span>
+                <span className="doc-popup-label">{t('Thuộc tính trang')}</span>
                 {front.props.length > 0 && <PropList props={front.props} onSet={setP} />}
                 <AddProp onAdd={addP} />
               </div>
@@ -453,7 +454,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
           {ready && (
             <ToolPopup
               open={panel === 'tasks'}
-              label="Công việc của ghi chú"
+              label={t('Công việc của ghi chú')}
               onClose={() => setPanel(null)}
               trigger={
                 <button
@@ -463,7 +464,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                   onClick={() => togglePanel('tasks')}
                 >
                   <Icon name="tasks" size={14} />
-                  <span>Công việc</span>
+                  <span>{t('Công việc')}</span>
                 </button>
               }
             >
@@ -474,7 +475,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
           {ready && (
             <ToolPopup
               open={panel === 'links'}
-              label="Liên kết đến ghi chú"
+              label={t('Liên kết đến ghi chú')}
               onClose={() => setPanel(null)}
               trigger={
                 <button
@@ -484,7 +485,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                   onClick={() => togglePanel('links')}
                 >
                   <Icon name="link" size={14} />
-                  <span>Liên kết</span>
+                  <span>{t('Liên kết')}</span>
                 </button>
               }
             >
@@ -498,7 +499,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
               className={`btn-subtle doc-fav${fav ? ' is-on' : ''}`}
               aria-pressed={fav}
               onClick={() => toggleFavorite(route.id)}
-              title={fav ? 'Bỏ khỏi Yêu thích' : 'Thêm vào Yêu thích'}
+              title={fav ? t('Bỏ khỏi Yêu thích') : t('Thêm vào Yêu thích')}
             >
               {fav ? '★' : '☆'}
             </button>
@@ -514,14 +515,14 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
               {!front.props.length && (
                 <button type="button" className="btn-subtle doc-add" onClick={() => setPanel('props')}>
                   <Icon name="plus" size={14} />
-                  Thêm thuộc tính
+                  {t('Thêm thuộc tính')}
                 </button>
               )}
             </div>
           )}
-          {meta ? <DocTitle meta={meta} onCommit={rename} /> : <h1 className="sr-only">Không tiêu đề</h1>}
+          {meta ? <DocTitle meta={meta} onCommit={rename} /> : <h1 className="sr-only">{t('Không tiêu đề')}</h1>}
           {ready && front.props.length > 0 && (
-            <div className="doc-prop-chips" aria-label="Tóm tắt thuộc tính">
+            <div className="doc-prop-chips" aria-label={t('Tóm tắt thuộc tính')}>
               {front.props.map((p) => {
                 const statusIdx = p.type === 'status' ? STATUSES.indexOf(p.value) : -1;
                 return (
@@ -529,7 +530,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                     key={p.key}
                     type="button"
                     className={`doc-prop-chip${statusIdx > 0 ? ` s-${statusIdx}` : ''}`}
-                    title="Bấm để chỉnh sửa thuộc tính"
+                    title={t('Bấm để chỉnh sửa thuộc tính')}
                     onClick={() => setPanel('props')}
                   >
                     <span className="chip-k">{p.key}:</span>
@@ -557,7 +558,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
             )}
           </div>
         )}
-        <div ref={host} className="doc-editor" aria-label="Trình soạn thảo" />
+        <div ref={host} className="doc-editor" aria-label={t('Trình soạn thảo')} />
       </div>
     </section>
   );

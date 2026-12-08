@@ -1,4 +1,5 @@
 import { Icon } from '../ui';
+import { t } from '../lib/i18n';
 
 export type Banner = 'changed' | 'removed';
 
@@ -19,20 +20,20 @@ export default function ConflictBanner({ kind, dirty, busy, onUseDisk, onKeepMin
       <div className="msg-body">
         {kind === 'changed' ? (
           <>
-            <span>Note đã bị thay đổi bên ngoài trong khi bạn đang sửa.</span>
+            <span>{t('Note đã bị thay đổi bên ngoài trong khi bạn đang sửa.')}</span>
             <div className="btn-group">
-              <button type="button" disabled={busy} onClick={onUseDisk}>Dùng bản trên đĩa</button>
-              <button type="button" className="btn-primary" disabled={busy} onClick={onKeepMine}>Giữ bản của tôi</button>
+              <button type="button" disabled={busy} onClick={onUseDisk}>{t('Dùng bản trên đĩa')}</button>
+              <button type="button" className="btn-primary" disabled={busy} onClick={onKeepMine}>{t('Giữ bản của tôi')}</button>
             </div>
           </>
         ) : (
           <>
-            <span>Note đã bị xoá bên ngoài.</span>
+            <span>{t('Note đã bị xoá bên ngoài.')}</span>
             <div className="btn-group">
               {dirty && (
-                <button type="button" className="btn-primary" disabled={busy} onClick={onRecreate}>Tạo lại từ bản của tôi</button>
+                <button type="button" className="btn-primary" disabled={busy} onClick={onRecreate}>{t('Tạo lại từ bản của tôi')}</button>
               )}
-              <button type="button" disabled={busy} onClick={onClose}>Đóng</button>
+              <button type="button" disabled={busy} onClick={onClose}>{t('Đóng')}</button>
             </div>
           </>
         )}

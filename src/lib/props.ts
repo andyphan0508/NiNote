@@ -17,7 +17,7 @@ export type PropType = 'text' | 'select' | 'date' | 'range' | 'status' | 'tags' 
 export interface PropValue { type: PropType; value: string; items: string[] }
 export interface Prop extends PropValue { key: string; readonly: boolean }
 
-export const STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành'];
+export const STATUSES = ['Chưa bắt đầu', 'Đang làm', 'Hoàn thành']; // i18n-ignore: note data
 export const PILL_TONES = ['blue', 'purple', 'pink', 'rose', 'orange', 'amber', 'green', 'slate'] as const;
 export type PillTone = (typeof PILL_TONES)[number];
 
@@ -31,10 +31,10 @@ export function pillTone(label: string): PillTone {
 const HIDDEN = new Set(['icon', 'title']);
 const DATE_VAL = /^\d{4}-\d{2}-\d{2}$/;
 const RANGE_VAL = /^(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})$/;
-const DATE_KEY = /date|ngày|hạn|deadline|due/i;
-const RANGE_KEY = /range|khoảng|thời gian|lịch|timeline|schedule/i;
-const SELECT_KEY = /^(phân loại|loại|danh mục|nhóm|diễn giả|tác giả|category|type|select|speaker|author|owner|priority|ưu tiên)( \d+)?$/i;
-const STATUS_KEY = /^(status|trạng thái)( \d+)?$/i;
+const DATE_KEY = /date|ngày|hạn|deadline|due/i; // i18n-ignore: note data
+const RANGE_KEY = /range|khoảng|thời gian|lịch|timeline|schedule/i; // i18n-ignore: note data
+const SELECT_KEY = /^(phân loại|loại|danh mục|nhóm|diễn giả|tác giả|category|type|select|speaker|author|owner|priority|ưu tiên)( \d+)?$/i; // i18n-ignore: note data
+const STATUS_KEY = /^(status|trạng thái)( \d+)?$/i; // i18n-ignore: note data
 
 /** Parse a `YYYY-MM-DD..YYYY-MM-DD` range string into `[start, end]`. */
 export function parseRange(v: string): [string, string] {

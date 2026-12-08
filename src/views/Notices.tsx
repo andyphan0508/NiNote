@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import { clearNotices, markRead, notice, synced, useNotices } from '../lib/notify';
 import { bumpDocs, navigate } from '../lib/store';
 import { Icon } from '../ui';
 import { ago } from './DashboardView';
+import { errText, t } from '../lib/i18n';
 
 const ICON = { remind: 'calendar', sync: 'swap', error: 'error' } as const;
 
@@ -34,7 +35,7 @@ export default function Notices() {
       synced(cs);
       bumpDocs();
     } catch (e) {
-      notice({ kind: 'error', text: `Không đồng bộ được: ${isCmdError(e) ? e.message : String(e)}` });
+      notice({ kind: 'error', text: t('Không đồng bộ được: {err}', { err: errText(e) }) });
     } finally {
       setBusy(false);
     }
@@ -44,22 +45,22 @@ export default function Notices() {
     <div ref={wrap} className="theme-wrap">
       <button
         type="button" className={`btn-subtle topbar-icon-btn notice-bell${open ? ' is-open' : ''}`}
-        aria-label={unread ? `Thông báo (${unread} mới)` : 'Thông báo'} aria-expanded={open} title="Thông báo & đồng bộ"
+        aria-label={unread ? t('Thông báo ({n} mới)', { n: unread }) : t('Thông báo')} aria-expanded={open} title={t('Thông báo & đồng bộ')}
         onClick={() => setOpen((v) => !v)}
       >
         <Icon name="bell" size={16} />
         {unread > 0 && <span className="notice-dot" aria-hidden>{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Thông báo" className="theme-popup notice-pop">
+        <div role="dialog" aria-label={t('Thông báo')} className="theme-popup notice-pop">
           <div className="notice-head">
-            <span className="muted">{lastSync ? `Đồng bộ với ổ đĩa ${ago(lastSync)}` : 'Chưa đồng bộ trong phiên này'}</span>
+            <span className="muted">{lastSync ? t('Đồng bộ với ổ đĩa {ago}', { ago: ago(lastSync) }) : t('Chưa đồng bộ trong phiên này')}</span>
             <button type="button" className="btn-subtle" disabled={busy} onClick={() => void resync()}>
-              <Icon name="recovery" size={14} />{busy ? 'Đang đồng bộ…' : 'Đồng bộ lại'}
+              <Icon name="recovery" size={14} />{busy ? t('Đang đồng bộ…') : t('Đồng bộ lại')}
             </button>
           </div>
           {list.length === 0 ? (
-            <p className="muted notice-empty">Không có thông báo.</p>
+            <p className="muted notice-empty">{t('Không có thông báo.')}</p>
           ) : (
             <>
               <ul className="notice-list">
@@ -73,7 +74,7 @@ export default function Notices() {
                   </li>
                 ))}
               </ul>
-              <button type="button" className="btn-subtle notice-clear" onClick={clearNotices}>Xoá tất cả</button>
+              <button type="button" className="btn-subtle notice-clear" onClick={clearNotices}>{t('Xoá tất cả')}</button>
             </>
           )}
         </div>

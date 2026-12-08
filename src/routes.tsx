@@ -8,6 +8,7 @@ import SearchView from './views/SearchView';
 import TasksView from './views/TasksView';
 import WelcomeView from './views/WelcomeView';
 import DashboardView from './views/DashboardView';
+import SettingsView from './views/SettingsView';
 
 // the block editor, calendar and graph are the heavy parts of the bundle: load them on first use
 const DocView = lazy(() => import('./views/DocView'));
@@ -26,4 +27,5 @@ export const views: { [K in Route['name']]: ComponentType<{ route: Extract<Route
   dashboard: DashboardView,
   calendar: CalendarView,
   graph: GraphView,
+  settings: SettingsView,
 };

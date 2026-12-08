@@ -3,6 +3,7 @@ import { api, isCmdError, pickFolder } from '../lib/ipc';
 import { bumpDocs, flushAll, type Route } from '../lib/store';
 import type { BackupInfo, RestoreReport } from '../lib/types';
 import { Empty, Icon, PageHeader } from '../ui';
+import { t } from '../lib/i18n';
 
 const errText = (e: unknown) => (isCmdError(e) ? `${e.code}: ${e.message}` : String(e));
 const fmt = (ms: number) => new Date(ms).toLocaleString('vi-VN');
@@ -43,7 +44,7 @@ export default function BackupView(_props: { route: Extract<Route, { name: 'back
   const create = (dest: string | null) =>
     run(async () => {
       const b = await api.backupCreate(dest);
-      setInfo(`Đã tạo backup: ${b.path}`);
+      setInfo(t('Đã tạo backup: {path}', { path: b.path }));
       await refresh();
     });
 
@@ -72,9 +73,9 @@ export default function BackupView(_props: { route: Extract<Route, { name: 'back
         id="backup-h"
         title="Backup"
         actions={
-          <div role="group" aria-label="Thao tác backup" className="btn-group">
-            <button disabled={busy} onClick={restoreFromFolder}>Restore từ thư mục…</button>
-            <button disabled={busy} onClick={createToFolder}>Backup vào thư mục…</button>
+          <div role="group" aria-label={t('Thao tác backup')} className="btn-group">
+            <button disabled={busy} onClick={restoreFromFolder}>{t('Restore từ thư mục…')}</button>
+            <button disabled={busy} onClick={createToFolder}>{t('Backup vào thư mục…')}</button>
             <button className="btn-primary" disabled={busy} onClick={() => create(null)}><Icon name="backup" />Backup ngay</button>
           </div>
         }
@@ -82,46 +83,46 @@ export default function BackupView(_props: { route: Extract<Route, { name: 'back
       <div className="msg">
         <Icon name="info" />
         <div className="msg-body">
-          <span>Backup chụp lại toàn bộ file trong workspace và cơ sở dữ liệu. Restore luôn tạo một bản backup an toàn trước khi ghi đè.</span>
+          <span>{t('Backup chụp lại toàn bộ file trong workspace và cơ sở dữ liệu. Restore luôn tạo một bản backup an toàn trước khi ghi đè.')}</span>
         </div>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {info && <p role="status">{info}</p>}
       {report && (
         <p role="status">
-          Đã khôi phục {report.restoredFiles} tệp, {report.displacedFiles} tệp đã chuyển vào thùng rác.
-          Bản backup an toàn: {report.safetyBackup.path}
+          {t('Đã khôi phục {a} tệp, {b} tệp đã chuyển vào thùng rác.', { a: report.restoredFiles, b: report.displacedFiles })}{' '}
+          {t('Bản backup an toàn: {path}', { path: report.safetyBackup.path })}
         </p>
       )}
       {pending && (
-        <div role="alertdialog" aria-label="Xác nhận restore" className="msg msg-warning">
+        <div role="alertdialog" aria-label={t('Xác nhận restore')} className="msg msg-warning">
           <Icon name="warning" />
           <div className="msg-body">
-            <p>Restore từ <code>{pending}</code> sẽ ghi đè workspace hiện tại (bản an toàn được tạo trước). Tiếp tục?</p>
+            <p>{t('Restore từ')} <code>{pending}</code> {t('sẽ ghi đè workspace hiện tại (bản an toàn được tạo trước). Tiếp tục?')}</p>
             <div className="btn-group">
-              <button className="btn-danger" disabled={busy} onClick={() => restore(pending)}>Xác nhận restore</button>
-              <button className="btn-subtle" onClick={() => setPending(null)}>Huỷ</button>
+              <button className="btn-danger" disabled={busy} onClick={() => restore(pending)}>{t('Xác nhận restore')}</button>
+              <button className="btn-subtle" onClick={() => setPending(null)}>{t('Huỷ')}</button>
             </div>
           </div>
         </div>
       )}
       <div className="card">
         {list.length === 0 ? (
-          <Empty icon="backup">Chưa có backup nào.</Empty>
+          <Empty icon="backup">{t('Chưa có backup nào.')}</Empty>
         ) : (
           <>
             <div className="list-head" aria-hidden>
-              <span className="cell-grow">Thời điểm</span>
-              <span className="w-due">Số tệp</span>
-              <span className="w-due">Dung lượng</span>
+              <span className="cell-grow">{t('Thời điểm')}</span>
+              <span className="w-due">{t('Số tệp')}</span>
+              <span className="w-due">{t('Dung lượng')}</span>
               <span className="w-actions" />
             </div>
-            <ul aria-label="Danh sách backup" className="list">
+            <ul aria-label={t('Danh sách backup')} className="list">
               {list.map((b) => (
                 <li key={b.id}>
                   <Icon name="archive" />
                   <span className="cell-grow"><span>{fmt(b.createdMs)}</span><small title={b.path}>{b.path}</small></span>
-                  <span className="w-due cell-meta">{b.fileCount} tệp</span>
+                  <span className="w-due cell-meta">{t('{n} tệp', { n: b.fileCount })}</span>
                   <span className="w-due cell-meta">{size(b.totalBytes)}</span>
                   <span className="w-actions">
                     <button disabled={busy} className="btn-subtle" onClick={() => setPending(b.path)} aria-label={`Restore ${fmt(b.createdMs)}`}>

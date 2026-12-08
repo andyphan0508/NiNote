@@ -12,7 +12,8 @@ export type Route =
   | { name: 'recovery' }
   | { name: 'dashboard' }
   | { name: 'calendar' }
-  | { name: 'graph' };
+  | { name: 'graph' }
+  | { name: 'settings' };
 
 export interface AppState {
   workspace: WorkspaceInfo | null;

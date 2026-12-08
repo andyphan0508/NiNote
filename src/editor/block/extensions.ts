@@ -12,6 +12,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { ALIGNS, colorRe, FONTS, isColor, isIn, SIZES, alignRe } from './palette';
 import { Database, type DatabaseEmbed } from './database';
+import { t } from '../../lib/i18n';
 
 const colorAttr = {
   color: {
@@ -281,8 +282,8 @@ export const Toggle = Node.create({
     caret.type = 'button';
     caret.className = 'np-toggle-caret';
     caret.contentEditable = 'false';
-    caret.title = 'Thu gọn / mở rộng';
-    caret.setAttribute('aria-label', 'Thu gọn / mở rộng');
+    caret.title = t('Thu gọn / mở rộng');
+    caret.setAttribute('aria-label', t('Thu gọn / mở rộng'));
     caret.setAttribute('aria-expanded', 'true');
     caret.addEventListener('mousedown', (e) => e.preventDefault());
     caret.addEventListener('click', () => {
@@ -408,7 +409,7 @@ export const setToggle: Parameters<ChainedCommands['command']>[0] = ({ tr, dispa
   return true;
 };
 
-export function blockExtensions(placeholder = "Gõ '/' để chọn khối…", embed: DatabaseEmbed | null = null, images: NoteImages | null = null): AnyExtension[] {
+export function blockExtensions(placeholder = t("Gõ '/' để chọn khối…"), embed: DatabaseEmbed | null = null, images: NoteImages | null = null): AnyExtension[] {
   return [
     StarterKit.configure({ underline: false, paragraph: false, heading: false, trailingNode: false, link: { openOnClick: false, autolink: false } }),
     AlignedParagraph,
@@ -429,7 +430,7 @@ export function blockExtensions(placeholder = "Gõ '/' để chọn khối…", 
     TextColor,
     Highlight,
     Callout,
-    Placeholder.configure({ placeholder: ({ node }) => (node.type.name === 'toggleSummary' ? 'Tiêu đề toggle…' : placeholder) }),
+    Placeholder.configure({ placeholder: ({ node }) => (node.type.name === 'toggleSummary' ? t('Tiêu đề toggle…') : placeholder) }),
     Markdown,
   ];
 }

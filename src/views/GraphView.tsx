@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { api, isCmdError } from '../lib/ipc';
+import { api } from '../lib/ipc';
 import { navigate, useAppState, type Route } from '../lib/store';
 import type { DocGraph, DocId } from '../lib/types';
 import { Empty, Icon, PageHeader } from '../ui';
+import { errText, t, tk } from '../lib/i18n';
 
 const COLORS = ['#1d7afc', '#22a06b', '#e2b203', '#8270db', '#e56910', '#2898bd', '#cd519d', '#c9372c'];
-const NO_FOLDER = 'Ngoài dự án';
+const NO_FOLDER = tk('Ngoài dự án');
 const top = (path: string) => (path.includes('/') ? path.split('/')[0] : NO_FOLDER);
 
 /**
@@ -69,7 +70,7 @@ export default function GraphView(_props: { route: Extract<Route, { name: 'graph
   const drag = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    api.docGraph().then(setGraph, (e) => setError(isCmdError(e) ? e.message : String(e)));
+    api.docGraph().then(setGraph, (e) => setError(errText(e)));
   }, [docsVersion]);
 
   const data = useMemo(() => {
@@ -117,12 +118,12 @@ export default function GraphView(_props: { route: Extract<Route, { name: 'graph
 
   const header = (
     <PageHeader
-      title="Đồ thị ghi chú"
-      crumbs="Liên kết giữa các ghi chú"
+      title={t('Đồ thị ghi chú')}
+      crumbs={t('Liên kết giữa các ghi chú')}
       actions={
         <>
-          <label className="graph-toggle"><input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />Hiện ghi chú chưa liên kết</label>
-          <button className="btn-subtle" onClick={() => setView({ tx: 0, ty: 0, s: 1 })}>Vừa khung</button>
+          <label className="graph-toggle"><input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />{t('Hiện ghi chú chưa liên kết')}</label>
+          <button className="btn-subtle" onClick={() => setView({ tx: 0, ty: 0, s: 1 })}>{t('Vừa khung')}</button>
         </>
       }
     />
@@ -136,19 +137,19 @@ export default function GraphView(_props: { route: Extract<Route, { name: 'graph
   const showLabel = (id: DocId) => nodes.length <= 80 || view.s > 1.6 || (degree.get(id) ?? 0) >= 3 || (near?.has(id) ?? false);
 
   return (
-    <section className="page graph-page" aria-label="Đồ thị ghi chú">
+    <section className="page graph-page" aria-label={t('Đồ thị ghi chú')}>
       {header}
       {graph!.edges.length === 0 && graph!.nodes.length > 0 && (
         <p className="msg"><Icon name="info" />
-          Chưa có liên kết giữa các ghi chú. Đồ thị nối hai ghi chú khi một ghi chú chứa liên kết tới file của ghi chú kia, ví dụ bôi đen chữ, bấm liên kết và nhập <code>Kế hoạch.md</code> (đường dẫn tương đối). <code>[[Tên ghi chú]]</code> cũng được tính nhưng chỉ gõ được ở chế độ Markdown.
+          {t('Chưa có liên kết giữa các ghi chú. Đồ thị nối hai ghi chú khi một ghi chú chứa liên kết tới file của ghi chú kia, ví dụ bôi đen chữ, bấm liên kết và nhập')} <code>{t('Kế hoạch.md')}</code> {t('(đường dẫn tương đối).')} <code>{t('[[Tên ghi chú]]')}</code> {t('cũng được tính nhưng chỉ gõ được ở chế độ Markdown.')}
         </p>
       )}
       {nodes.length === 0 ? (
-        <div className="card"><Empty icon="graph">{graph!.nodes.length ? 'Chưa có ghi chú nào được liên kết.' : 'Chưa có ghi chú.'}</Empty></div>
+        <div className="card"><Empty icon="graph">{graph!.nodes.length ? t('Chưa có ghi chú nào được liên kết.') : t('Chưa có ghi chú.')}</Empty></div>
       ) : (
         <div className="graph-card">
           <svg
-            ref={svg} className="graph-svg" viewBox={box.join(' ')} role="group" aria-label={`${nodes.length} ghi chú, ${edges.length} liên kết`}
+            ref={svg} className="graph-svg" viewBox={box.join(' ')} role="group" aria-label={t('{a} ghi chú, {b} liên kết', { a: nodes.length, b: edges.length })}
             onWheel={onWheel} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}
           >
             <g transform={`translate(${view.tx} ${view.ty}) translate(${cx} ${cy}) scale(${view.s}) translate(${-cx} ${-cy})`}>
@@ -179,8 +180,8 @@ export default function GraphView(_props: { route: Extract<Route, { name: 'graph
               })}
             </g>
           </svg>
-          <ul className="graph-legend" aria-label="Chú thích màu">
-            {folders.map((f) => <li key={f}><span className="graph-dot" style={{ background: color.get(f) }} />{f}</li>)}
+          <ul className="graph-legend" aria-label={t('Chú thích màu')}>
+            {folders.map((f) => <li key={f}><span className="graph-dot" style={{ background: color.get(f) }} />{f === NO_FOLDER ? t(f) : f}</li>)}
           </ul>
         </div>
       )}
