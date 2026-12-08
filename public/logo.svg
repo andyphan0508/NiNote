@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <!-- macOS app icon ambient shadow -->
+    <filter id="cardShadow" x="-10%" y="-8%" width="120%" height="124%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#0f172a" flood-opacity="0.28"/>
+    </filter>
+    <!-- Deep refined sapphire-indigo surface -->
+    <linearGradient id="bgGrad" x1="120" y1="80" x2="904" y2="944" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="48%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d3b9e"/>
+    </linearGradient>
+    <!-- Soft top ambient sheen -->
+    <radialGradient id="topGlow" cx="35%" cy="16%" r="68%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Subtle inner border highlight -->
+    <linearGradient id="rimGrad" x1="512" y1="96" x2="512" y2="928" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.22"/>
+    </linearGradient>
+    <!-- Crisp paper sheet gradient -->
+    <linearGradient id="sheetGrad" x1="300" y1="220" x2="740" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eef4ff"/>
+    </linearGradient>
+    <!-- Folded corner gradient -->
+    <linearGradient id="foldGrad" x1="600" y1="220" x2="736" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+    <!-- Geometric N monogram gradient -->
+    <linearGradient id="nGrad" x1="370" y1="390" x2="650" y2="690" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="sheetShadow" x="-12%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0f256e" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <!-- macOS squircle container (832x832 centered in 1024x1024 for proper Dock margin) -->
+  <g filter="url(#cardShadow)">
+    <rect x="96" y="96" width="832" height="832" rx="188" fill="url(#bgGrad)"/>
+    <rect x="96" y="96" width="832" height="832" rx="188" fill="url(#topGlow)"/>
+    <rect x="99" y="99" width="826" height="826" rx="185" stroke="url(#rimGrad)" stroke-width="6"/>
+  </g>
+
+  <!-- Folded minimalist note page -->
+  <g filter="url(#sheetShadow)">
+    <path
+      d="M342 232 H598 L732 366 V736 C732 766.928 706.928 792 676 792 H342 C311.072 792 286 766.928 286 736 V288 C286 257.072 311.072 232 342 232 Z"
+      fill="url(#sheetGrad)"
+    />
+    <!-- Folded top-right ear -->
+    <path
+      d="M598 232 V326 C598 348.091 615.909 366 638 366 H732 L598 232 Z"
+      fill="url(#foldGrad)"
+    />
+  </g>
+
+  <!-- Crisp geometric "N" monogram representing NiNote -->
+  <path
+    d="M396 672 V420 C396 406.745 406.745 396 420 396 H434 C443.1 396 451.4 401.1 455.5 409.2 L578 602 V420 C578 406.745 588.745 396 602 396 H610 C623.255 396 634 406.745 634 420 V672 C634 685.255 623.255 696 610 696 H596 C586.9 696 578.6 690.9 574.5 682.8 L452 490 V672 C452 685.255 441.255 696 428 696 H420 C406.745 696 396 685.255 396 672 Z"
+    fill="url(#nGrad)"
+  />
+
+  <!-- Subtle accent dot (spark / active note dot) -->
+  <circle cx="424" cy="316" r="20" fill="#60a5fa" opacity="0.9"/>
+</svg>
