@@ -18,6 +18,11 @@ describe('images in notes', () => {
     expect(div.querySelector('img')?.getAttribute('src')).toBe('asset://ws/assets/a.png');
     expect(h.getContent()).toBe('# T\n\nẢnh ![sơ đồ](assets/a.png) đây.\n');
     expect(div.querySelector('[aria-label^="Chèn ảnh"]')).toBeTruthy();
+    // copy / paste goes through the rendered HTML: the saved link must stay relative (no local absolute path)
+    h.editor!.commands.insertContent(div.querySelector('.np-prose')!.innerHTML);
+    expect(h.getContent()).toContain('](assets/a.png)');
+    expect(h.getContent()).not.toContain('asset://');
+    h.setContent('# T\n\nẢnh ![sơ đồ](assets/a.png) đây.\n');
 
     h.editor!.commands.setTextSelection(h.editor!.state.doc.content.size - 1);
     await insertImages(h.editor!, [new File([new Uint8Array([1])], 'chụp [1].png', { type: 'image/png' })]);

@@ -31,9 +31,9 @@ export const clearNotices = () => set({ list: [], unread: 0 });
 /** The workspace was re-read from disk (watcher or "Đồng bộ lại"): remember when, and say what came in. */
 export function synced(cs?: ChangeSet) {
   set({ lastSync: Date.now() });
-  const parts = cs && [[cs.created.length, 'mới'], [cs.changed.length, 'thay đổi'], [cs.renamed.length, 'đổi tên'], [cs.removed.length, 'đã xoá']]
-    .filter(([n]) => n).map(([n, l]) => `${n} ${l}`);
-  if (parts?.length) notice({ kind: 'sync', text: `Đồng bộ từ ổ đĩa: ${parts.join(', ')} ghi chú` });
+  const parts = cs && [[cs.created.length, 'mới'], [cs.changed.length, 'thay đổi'], [cs.renamed.length, 'đổi tên'], [cs.removed.length, 'bị xoá']]
+    .filter(([n]) => n).map(([n, l]) => `${n} ghi chú ${l}`);
+  if (parts?.length) notice({ kind: 'sync', text: `Đồng bộ từ ổ đĩa: ${parts.join(', ')}` });
 }
 
 const seenKey = () => `ninote.reminded:${getState().workspace?.root ?? ''}`;

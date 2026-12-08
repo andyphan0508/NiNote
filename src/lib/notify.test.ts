@@ -34,6 +34,6 @@ describe('notices', () => {
     expect(getNotices().lastSync).not.toBeNull();
     expect(getNotices().list).toHaveLength(0);
     synced({ created: [1], changed: [2, 3], removed: [], renamed: [] });
-    expect(getNotices().list[0].text).toBe('Đồng bộ từ ổ đĩa: 1 mới, 2 thay đổi ghi chú');
+    expect(getNotices().list[0].text).toBe('Đồng bộ từ ổ đĩa: 1 ghi chú mới, 2 ghi chú thay đổi');
   });
 });

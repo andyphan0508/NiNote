@@ -55,7 +55,12 @@ export const NoteImage = Image.extend<{ inline: boolean; allowBase64: boolean; H
     const images = this.options.images;
     return {
       ...this.parent?.(),
-      src: { default: null, renderHTML: (a: { src?: string | null }) => ({ src: a.src && images ? images.url(a.src) : a.src }) },
+      // the DOM shows the display URL; data-src keeps the written link so copy / paste round-trips the relative path
+      src: {
+        default: null,
+        parseHTML: (el: HTMLElement) => el.getAttribute('data-src') ?? el.getAttribute('src'),
+        renderHTML: (a: { src?: string | null }) => (a.src && images ? { src: images.url(a.src), 'data-src': a.src } : { src: a.src }),
+      },
     };
   },
   addProseMirrorPlugins() {
