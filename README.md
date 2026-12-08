@@ -69,44 +69,17 @@
 
 ---
 
-## Cài đặt & Phát triển
+## Tải về & Trải nghiệm (Bản thử nghiệm 0.1a)
 
-### Yêu cầu môi trường
-- **Node.js** `>= 20` và **pnpm**
-- **Rust** toolchain (`rustup`, `cargo`) cho Tauri v2
+Tải trực tiếp bộ cài đặt phù hợp với hệ điều hành của bạn tại trang **[GitHub Releases — NiNote 0.1a](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a)**:
 
-### Chạy phát triển & Kiểm thử
-```bash
-# Cài đặt dependencies
-pnpm install
+| Hệ điều hành | Định dạng cài đặt | Ghi chú |
+| --- | --- | --- |
+| **macOS** | `.dmg` | Kéo **NiNote** vào thư mục `Applications` để sử dụng |
+| **Windows** | `.exe` | Chạy file cài đặt trực tiếp (Windows 10 / 11) |
+| **Linux** | `.deb` / `.rpm` | Hỗ trợ Ubuntu / Debian (`.deb`) và Fedora / RHEL (`.rpm`) |
 
-# Chạy ứng dụng desktop ở chế độ phát triển
-pnpm tauri dev
-
-# Chạy toàn bộ unit & UI tests (Vitest)
-pnpm test
-
-# Kiểm tra TypeScript và build frontend
-pnpm build
-
-# Đóng gói bản cài đặt (.app / .dmg trên macOS)
-pnpm tauri build
-```
-
----
-
-## Kiến trúc dự án
-
-```text
-NiNote/
-├── src/                # Frontend React + TypeScript + TipTap / CodeMirror
-│   ├── editor/         # Trình soạn thảo khối, Markdown round-trip & inline Database
-│   ├── lib/            # IPC, store, props/frontmatter, theme, schedule, project auto-map
-│   └── views/          # DocView, DbView, CalendarView, Dashboard, Tasks, Graph, Sidebar
-├── src-tauri/          # Tauri v2 shell & command bindings
-├── crates/ninote_core/ # Nhân Rust: quản lý file .md, SQLite index, FTS5, backup/recovery
-└── public/             # Logo & tài nguyên tĩnh
-```
+> **Lưu ý khi mở lần đầu trên macOS**: Vì bản `0.1a` chưa ký chứng chỉ Apple Developer, nếu macOS báo không xác minh được nhà phát triển, bạn chuột phải vào `NiNote.app` → chọn **Open (Mở)** → xác nhận **Open**, hoặc chạy `xattr -cr /Applications/NiNote.app` trong Terminal.
 
 ---
 
