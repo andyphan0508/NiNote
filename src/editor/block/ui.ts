@@ -1,6 +1,7 @@
 import { Extension, type Editor } from '@tiptap/core';
 import { BubbleMenu } from '@tiptap/extension-bubble-menu';
 import { DragHandle } from '@tiptap/extension-drag-handle';
+import { hasImages, pickImages } from './images';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import Suggestion from '@tiptap/suggestion';
@@ -108,7 +109,7 @@ export const SlashMenu = Extension.create({
         editor: this.editor,
         char: '/',
         items: ({ query }) =>
-          filterBlocks(query).filter((b) => (b.id !== 'notelink' || hasNoteLinks()) && (b.id !== 'database' || !!this.editor.extensionManager.extensions.find((e) => e.name === 'database')?.options.embed)),
+          filterBlocks(query).filter((b) => (b.id !== 'notelink' || hasNoteLinks()) && (b.id !== 'database' || !!this.editor.extensionManager.extensions.find((e) => e.name === 'database')?.options.embed) && (b.id !== 'image' || hasImages(this.editor))),
         command: ({ editor, range, props }) => {
           props.run(editor.chain().focus().deleteRange(range)).run();
         },
@@ -415,7 +416,7 @@ const alignIcon = (kind: 'left' | 'center' | 'right' | 'justify') => {
 
 const TYPES: [string, string][] = [['paragraph', 'Văn bản'], ['h1', 'Tiêu đề 1'], ['h2', 'Tiêu đề 2'], ['h3', 'Tiêu đề 3']];
 
-export function createToolbar(getEditor: () => Editor, noteLinks = false) {
+export function createToolbar(getEditor: () => Editor, noteLinks = false, images = false) {
   const root = el('div', 'np-toolbar');
   root.setAttribute('role', 'toolbar');
   root.setAttribute('aria-label', 'Định dạng văn bản');
@@ -539,6 +540,7 @@ export function createToolbar(getEditor: () => Editor, noteLinks = false) {
   button('Danh sách', 'np-ins-list', '• Danh sách', block('bullet'), (e) => e.isActive('bulletList'));
   button('Callout', 'np-ins-callout', '❝ Callout', block('callout-note'), (e) => e.isActive('callout'));
   if (noteLinks) button('Liên kết tới ghi chú (hoặc gõ [[)', 'np-ins-notelink', '↗ Ghi chú', block('notelink'));
+  if (images) button('Chèn ảnh (hoặc dán / kéo thả ảnh vào ghi chú)', 'np-ins-image', '▣ Ảnh', () => pickImages(getEditor()));
 
   const wrap = el('div', 'np-toolbar-wrap');
   wrap.append(root, pop);

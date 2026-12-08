@@ -63,7 +63,7 @@
 .np-prose pre code { background: none; padding: 0; }
 .np-prose blockquote { margin: 0.5em 0; padding: 2px 0 2px 15px; border-left: 3px solid var(--ds-border-strong); color: var(--ds-text-subtle); }
 .np-prose hr { border: none; border-top: 1px solid var(--ds-border); margin: 1.25em 0; }
-.np-prose img { max-width: 100%; border-radius: 8px; }
+.np-prose img { max-width: 100%; height: auto; border-radius: 8px; vertical-align: bottom; }
 .np-prose img.ProseMirror-selectednode, .np-prose .ProseMirror-selectednode { outline: 2px solid var(--ds-border-focused); outline-offset: 2px; border-radius: 6px; }
 .np-prose mark { background: var(--ds-mark); color: inherit; border-radius: 3px; padding: 0 2px; }
 .np-prose p.is-editor-empty:first-child::before,
@@ -258,3 +258,4 @@
 .np-prose .np-bgblock[data-bg='purple'] { background: var(--np-b-purple); }
 .np-prose .np-bgblock[data-bg='pink'] { background: var(--np-b-pink); }
 .np-prose .np-bgblock[data-bg='red'] { background: var(--np-b-red); }
+

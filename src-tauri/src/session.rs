@@ -39,6 +39,8 @@ impl AppState {
         self.close();
         let cs = ws.reconcile_all()?; // create/open do not index
         let root = ws.root().to_path_buf();
+        // images in notes are shown through the asset protocol; only workspaces the user opened are readable
+        let _ = app.asset_protocol_scope().allow_directory(&root, true);
         let cb_app = app.clone();
         let watch = watcher::watch(&root, move || {
             // debouncer thread; takes the session mutex, so the handle must never drop under it

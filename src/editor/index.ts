@@ -11,6 +11,8 @@ export { sourceReason } from './block/convert';
 export { relHref, resolveHref, type NoteLinks, type NoteRef } from './block/noteLinks';
 export type { DatabaseEmbed, DbAttrs, DbView } from './block/database';
 import type { DatabaseEmbed } from './block/database';
+import type { NoteImages } from './block/images';
+export type { NoteImages } from './block/images';
 
 export type EditorMode = 'block' | 'source';
 
@@ -37,6 +39,8 @@ export interface EditorOptions {
   links?: NoteLinks;
   /** renders inline database blocks (block mode) */
   database?: DatabaseEmbed;
+  /** images: display URL + paste / drop / pick to add (block mode) */
+  images?: NoteImages;
 }
 
 const LABEL: Record<EditorMode, string> = { block: 'Markdown', source: 'Soạn thảo khối' };
@@ -71,7 +75,7 @@ export function createEditor(
     reason = sourceReason(text);
     inner?.destroy();
     host.replaceChildren();
-    const b = want === 'block' && !reason ? createBlockEditor(host, text, onChange, options.links ?? null, options.database ?? null) : null;
+    const b = want === 'block' && !reason ? createBlockEditor(host, text, onChange, options.links ?? null, options.database ?? null, options.images ?? null) : null;
     if (want === 'block' && !reason && !b) reason = 'Không thể chuyển đổi an toàn sang khối';
     mode = b ? 'block' : 'source';
     inner = b ?? createSourceEditor(host, text, onChange);

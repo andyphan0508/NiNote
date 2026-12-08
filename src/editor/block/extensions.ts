@@ -7,7 +7,7 @@ import Paragraph from '@tiptap/extension-paragraph';
 import { Markdown } from '@tiptap/markdown';
 import { Placeholder } from '@tiptap/extensions';
 import { StarterKit } from '@tiptap/starter-kit';
-import Image from '@tiptap/extension-image';
+import { NoteImage, type NoteImages } from './images';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { ALIGNS, colorRe, FONTS, isColor, isIn, SIZES, alignRe } from './palette';
@@ -408,7 +408,7 @@ export const setToggle: Parameters<ChainedCommands['command']>[0] = ({ tr, dispa
   return true;
 };
 
-export function blockExtensions(placeholder = "Gõ '/' để chọn khối…", embed: DatabaseEmbed | null = null): AnyExtension[] {
+export function blockExtensions(placeholder = "Gõ '/' để chọn khối…", embed: DatabaseEmbed | null = null, images: NoteImages | null = null): AnyExtension[] {
   return [
     StarterKit.configure({ underline: false, paragraph: false, heading: false, trailingNode: false, link: { openOnClick: false, autolink: false } }),
     AlignedParagraph,
@@ -425,7 +425,7 @@ export function blockExtensions(placeholder = "Gõ '/' để chọn khối…", 
     TableRow,
     TableHeader,
     TableCell,
-    Image.configure({ inline: true }),
+    NoteImage.configure({ images }),
     TextColor,
     Highlight,
     Callout,

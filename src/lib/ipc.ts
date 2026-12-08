@@ -20,6 +20,11 @@ export const api = {
   docFolder: (folder: string) => invoke<DocRow[]>('doc_folder', { folder }),
   /** Every note with frontmatter, and that frontmatter (calendar, deadlines). */
   docHeads: () => invoke<DocRow[]>('doc_heads'),
+  /** Store an image next to the note (in `assets/`); returns the src to write, relative to the note. Bytes go as a raw body. */
+  assetSave: async (notePath: string, file: File) =>
+    invoke<string>('asset_save', new Uint8Array(await file.arrayBuffer()), {
+      headers: { 'x-note': encodeURIComponent(notePath), 'x-name': encodeURIComponent(file.name || 'anh.png') },
+    }),
   docRead: (id: DocId) => invoke<DocContent>('doc_read', { id }),
   docCreate: (path: string, content: string) => invoke<DocMeta>('doc_create', { path, content }),
   docSave: (id: DocId, content: string, baseHash: string | null) =>

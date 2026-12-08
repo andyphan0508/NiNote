@@ -68,6 +68,35 @@ pub async fn doc_backlinks(state: St<'_>, id: i64) -> R<Vec<DocCard>> {
 pub async fn doc_folder(state: St<'_>, folder: String) -> R<Vec<DocRow>> {
     state.with_ws(|w| w.doc_folder(&folder))
 }
+/// Raw body = the image bytes; headers `x-note` (note path) and `x-name` (file name), percent-encoded (headers are ASCII).
+#[tauri::command]
+pub async fn asset_save(state: St<'_>, request: tauri::ipc::Request<'_>) -> R<String> {
+    let header = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).map(pct_decode).unwrap_or_default();
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(CoreError::InvalidInput("thiếu dữ liệu ảnh".into()));
+    };
+    state.with_ws(|w| w.asset_save(&header("x-note"), &header("x-name"), bytes))
+}
+
+fn pct_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        match (b[i], b.get(i + 1..i + 3).and_then(|h| u8::from_str_radix(std::str::from_utf8(h).ok()?, 16).ok())) {
+            (b'%', Some(v)) => {
+                out.push(v);
+                i += 3;
+            }
+            (c, _) => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 #[tauri::command]
 pub async fn doc_heads(state: St<'_>) -> R<Vec<DocRow>> {
     state.with_ws(|w| w.doc_heads())

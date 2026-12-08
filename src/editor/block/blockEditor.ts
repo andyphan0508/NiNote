@@ -3,6 +3,7 @@ import { joinDoc, lostWords, splitDoc } from './convert';
 import { blockExtensions } from './extensions';
 import { NoteLink, resolveHref, type NoteLinks } from './noteLinks';
 import type { DatabaseEmbed } from './database';
+import type { NoteImages } from './images';
 import { createBlockHandle, createBubble, createToolbar, SlashMenu } from './ui';
 
 export interface Inner {
@@ -23,17 +24,18 @@ export interface Inner {
  */
 export function createBlockEditor(
   host: HTMLElement, original: string, onChange: (c: string) => void, links: NoteLinks | null = null, embed: DatabaseEmbed | null = null,
+  images: NoteImages | null = null,
 ): Inner | null {
   let parts = splitDoc(original);
   let editor: Editor | undefined;
   const get = () => editor!;
   const bubble = createBubble(get);
   const handle = createBlockHandle(get, host);
-  const toolbar = createToolbar(get, !!links);
+  const toolbar = createToolbar(get, !!links, !!images);
 
   editor = new Editor({
     element: host,
-    extensions: [...blockExtensions(undefined, embed), SlashMenu, NoteLink.configure({ links }), bubble.extension(), handle.extension()],
+    extensions: [...blockExtensions(undefined, embed, images), SlashMenu, NoteLink.configure({ links }), bubble.extension(), handle.extension()],
     content: parts.body,
     contentType: 'markdown',
     editorProps: { attributes: { class: 'np-prose', spellcheck: 'true' } },

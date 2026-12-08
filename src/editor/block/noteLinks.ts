@@ -31,8 +31,8 @@ export function relHref(from: string, to: string): string {
   return rel.replace(/[ ()<>%]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
 }
 
-/** Workspace path a link in note `from` points to, or null for external / non-note links. */
-export function resolveHref(from: string, href: string): string | null {
+/** Workspace path a link in note `from` points to, or null for external / non-note links (`mdOnly` false: any file). */
+export function resolveHref(from: string, href: string, mdOnly = true): string | null {
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#')) return null;
   let p = href.split(/[#?]/)[0];
   try {
@@ -40,7 +40,7 @@ export function resolveHref(from: string, href: string): string | null {
   } catch {
     /* keep raw */
   }
-  if (!/\.md$/i.test(p)) return null;
+  if (mdOnly && !/\.md$/i.test(p)) return null;
   const out = p.startsWith('/') ? [] : segs(dirOf(from));
   for (const s of p.split('/')) {
     if (s === '' || s === '.') continue;

@@ -50,6 +50,7 @@ pub fn run() {
             doc_backlinks,
             doc_folder,
             doc_heads,
+            asset_save,
             folder_list,
             folder_create,
             folder_rename,

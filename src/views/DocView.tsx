@@ -3,10 +3,11 @@ import { createRoot } from 'react-dom/client';
 import DbView from './DbView';
 import ConflictBanner, { type Banner } from '../doc/ConflictBanner';
 import { createAutosaver, type Autosaver, type SaveState } from '../doc/autosave';
-import { createEditor, type EditorHandle } from '../editor';
+import { convertFileSrc } from '@tauri-apps/api/core';
+import { createEditor, resolveHref, type EditorHandle } from '../editor';
 import { api, isCmdError } from '../lib/ipc';
 import { onWsChanged } from '../lib/events';
-import { bumpDocs, navigate, registerFlusher, useAppState, type Route } from '../lib/store';
+import { bumpDocs, getState, navigate, registerFlusher, useAppState, type Route } from '../lib/store';
 import type { DocMeta, Project } from '../lib/types';
 import DocTasksPanel from './DocTasksPanel';
 import DocBacklinks from './DocBacklinks';
@@ -216,6 +217,16 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
             if (hit) navigate({ name: 'doc', id: hit.id });
             else setError(`Không tìm thấy ghi chú: ${path}`);
           },
+        },
+        // images: files in `assets/` next to the note, shown through Tauri's asset protocol
+        images: {
+          url: (src) => {
+            const p = resolveHref(a.meta.path, src, false);
+            const root = getState().workspace?.root;
+            return p && root ? convertFileSrc(`${root}/${p}`) : src;
+          },
+          save: (f) => api.assetSave(a.meta.path, f),
+          error: (m) => setError(m),
         },
         // inline databases: a separate React root inside the editor's node view
         database: (dom, attrs, set) => {

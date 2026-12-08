@@ -1,6 +1,7 @@
 import type { ChainedCommands } from '@tiptap/core';
 import { setBlockType } from '@tiptap/pm/commands';
 import { setToggle } from './extensions';
+import { pickImages } from './images';
 
 export interface BlockDef {
   id: string;
@@ -47,6 +48,7 @@ export const BLOCKS: BlockDef[] = [
   callout('danger', 'Callout: Nguy hiểm', 'Hộp nổi bật [!danger]', 'danger nguy hiem'),
   { id: 'notelink', label: 'Liên kết tới ghi chú', hint: 'Gõ [[ để chọn ghi chú', keywords: 'link note page lien ket ghi chu trang [[', turn: false, run: (c) => c.insertContent('[[') },
   { id: 'database', label: 'Database', hint: 'Bảng / board các ghi chú con', keywords: 'database table board co so du lieu bang ghi chu con', turn: false, run: (c) => c.insertContent({ type: 'database', attrs: { folder: '', view: 'table' } }) },
+  { id: 'image', label: 'Ảnh', hint: 'Chèn ảnh từ máy (hoặc dán / kéo thả)', keywords: 'image picture photo anh hinh', turn: false, run: (c) => c.command(({ editor }) => (pickImages(editor), true)) },
   { id: 'hr', label: 'Đường kẻ', hint: 'Đường phân cách', keywords: 'divider hr duong ke phan cach', turn: false, run: (c) => c.setHorizontalRule() },
   { id: 'table', label: 'Bảng', hint: 'Bảng 3×3', keywords: 'table bang', turn: false, run: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }) },
 ];
