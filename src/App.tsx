@@ -1,9 +1,9 @@
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { onWsChanged } from './lib/events';
 import { api } from './lib/ipc';
 import { bumpDocs, flushAll, getState, navigate, setState, useAppState } from './lib/store';
-import { ACCENTS, SIDEBAR_STYLES, setTheme, useTheme, type ThemeMode } from './lib/theme';
+import { ACCENTS, SIDEBAR_STYLES, getTheme, setTheme, useTheme, type ThemeMode } from './lib/theme';
 import { views } from './routes';
 import { Icon } from './ui';
 import DashboardView from './views/DashboardView';
@@ -134,14 +134,19 @@ export default function App() {
         if (getState().workspace) navigate({ name: 'search' });
       } else if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
         e.preventDefault();
-        setTheme({ sidebarCollapsed: !theme.sidebarCollapsed });
+        setTheme({ sidebarCollapsed: !getTheme().sidebarCollapsed });
       }
     };
     const onBlur = () => void flushAll();
+    let wsTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener('keydown', onKey);
     window.addEventListener('blur', onBlur);
     const unlisten = [
-      onWsChanged(() => bumpDocs()),
+      // a burst of file events (git checkout, sync client) refreshes the views once, not per file
+      onWsChanged(() => {
+        clearTimeout(wsTimer);
+        wsTimer = setTimeout(bumpDocs, 250);
+      }),
       getCurrentWindow().onCloseRequested(async (e) => {
         e.preventDefault();
         await flushAll().catch(() => {});
@@ -151,9 +156,10 @@ export default function App() {
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('blur', onBlur);
+      clearTimeout(wsTimer);
       unlisten.forEach((u) => void u.then((f) => f()));
     };
-  }, [theme.sidebarCollapsed]);
+  }, []);
 
   useEffect(() => {
     if (!workspace) return setState({ recoveryCount: 0 });
@@ -195,7 +201,9 @@ export default function App() {
       <Sidebar />
       <main className="main">
         <div className="view-fade" key={route.name === 'doc' ? `doc-${route.id}` : route.name}>
-          {route.name === 'welcome' ? <DashboardView /> : <View route={route} />}
+          <Suspense fallback={<p className="muted view-loading">Đang tải…</p>}>
+            {route.name === 'welcome' ? <DashboardView /> : <View route={route} />}
+          </Suspense>
         </div>
       </main>
     </div>

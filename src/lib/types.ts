@@ -42,7 +42,7 @@ export type CmdError = { code: ErrorCode; message: string; diskHash: string | nu
 
 export type CommandName =
   | 'workspace_create' | 'workspace_open' | 'workspace_close' | 'workspace_current' | 'workspace_recent'
-  | 'doc_list' | 'doc_read' | 'doc_create' | 'doc_save' | 'doc_rename' | 'doc_delete' | 'doc_reindex' | 'doc_recent' | 'doc_graph' | 'doc_backlinks' | 'doc_folder'
+  | 'doc_list' | 'doc_read' | 'doc_create' | 'doc_save' | 'doc_rename' | 'doc_delete' | 'doc_reindex' | 'doc_recent' | 'doc_graph' | 'doc_backlinks' | 'doc_folder' | 'doc_heads'
   | 'search'
   | 'project_list' | 'project_create' | 'project_update' | 'project_delete'
   | 'task_list' | 'task_create' | 'task_update' | 'task_delete'

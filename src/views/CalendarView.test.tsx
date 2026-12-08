@@ -57,11 +57,10 @@ describe('CalendarView', () => {
       doc_list: () => [
         { id: 5, path: 'Alpha/Kế hoạch.md', title: 'Kế hoạch ra mắt', icon: '📅', size: 1, mtimeMs: 0 },
       ],
-      doc_read: () => ({
+      doc_heads: () => [{
         meta: { id: 5, path: 'Alpha/Kế hoạch.md', title: 'Kế hoạch ra mắt', icon: '📅', size: 1, mtimeMs: 0 },
-        content: `---\nThời gian: ${ym}-05..${ym}-09\n---\n# Kế hoạch ra mắt\n`,
-        hash: 'h1',
-      }),
+        head: `---\nThời gian: ${ym}-05..${ym}-09\n---`,
+      }],
       doc_create: docCreate,
     });
 

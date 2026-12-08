@@ -35,14 +35,23 @@ impl Workspace {
 
     /// Notes directly inside `folder` (not its sub-folders), by path, with their frontmatter: an inline database's rows.
     pub fn doc_folder(&self, folder: &str) -> Result<Vec<DocRow>> {
-        let folder = folder.trim_matches('/');
-        let mut st = self.conn.prepare(
+        self.rows_with_head(
+            "WHERE substr(d.path, 1, length(?1) + 1) = ?1 || '/' AND instr(substr(d.path, length(?1) + 2), '/') = 0",
+            folder.trim_matches('/'),
+        )
+    }
+
+    /// Every note that has frontmatter, with that frontmatter: one call instead of a read per note (calendar, deadlines).
+    pub fn doc_heads(&self) -> Result<Vec<DocRow>> {
+        Ok(self.rows_with_head("WHERE ?1 = ?1", "")?.into_iter().filter(|r| !r.head.is_empty()).collect())
+    }
+
+    fn rows_with_head(&self, filter: &str, arg: &str) -> Result<Vec<DocRow>> {
+        let mut st = self.conn.prepare(&format!(
             "SELECT d.id, d.path, d.title, d.icon, d.size, d.mtime_ms, ifnull(f.body_raw, '')
-             FROM documents d LEFT JOIN doc_fts f ON f.rowid = d.id
-             WHERE substr(d.path, 1, length(?1) + 1) = ?1 || '/' AND instr(substr(d.path, length(?1) + 2), '/') = 0
-             ORDER BY d.path",
-        )?;
-        let rows = st.query_map([folder], |r| {
+             FROM documents d LEFT JOIN doc_fts f ON f.rowid = d.id {filter} ORDER BY d.path"
+        ))?;
+        let rows = st.query_map([arg], |r| {
             let body: String = r.get(6)?;
             Ok(DocRow {
                 meta: DocMeta { id: r.get(0)?, path: r.get(1)?, title: r.get(2)?, icon: r.get(3)?, size: r.get(4)?, mtime_ms: r.get(5)? },
@@ -380,5 +389,8 @@ mod tests {
         let deeper = ws.doc_folder("/Dự án/sub/deeper/").unwrap();
         assert_eq!(deeper[0].head, "---\nStatus: Doing\n---");
         assert!(ws.doc_folder("nope").unwrap().is_empty());
+        // all frontmatter heads in one call; notes without frontmatter are left out
+        let heads = ws.doc_heads().unwrap();
+        assert_eq!(heads.iter().map(|r| r.head.as_str()).collect::<Vec<_>>(), vec!["---\nStatus: Doing\n---"]);
     }
 }

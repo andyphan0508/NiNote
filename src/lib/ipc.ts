@@ -18,6 +18,8 @@ export const api = {
   docGraph: () => invoke<DocGraph>('doc_graph'),
   docBacklinks: (id: DocId) => invoke<DocCard[]>('doc_backlinks', { id }),
   docFolder: (folder: string) => invoke<DocRow[]>('doc_folder', { folder }),
+  /** Every note with frontmatter, and that frontmatter (calendar, deadlines). */
+  docHeads: () => invoke<DocRow[]>('doc_heads'),
   docRead: (id: DocId) => invoke<DocContent>('doc_read', { id }),
   docCreate: (path: string, content: string) => invoke<DocMeta>('doc_create', { path, content }),
   docSave: (id: DocId, content: string, baseHash: string | null) =>

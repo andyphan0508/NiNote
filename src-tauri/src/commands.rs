@@ -69,6 +69,10 @@ pub async fn doc_folder(state: St<'_>, folder: String) -> R<Vec<DocRow>> {
     state.with_ws(|w| w.doc_folder(&folder))
 }
 #[tauri::command]
+pub async fn doc_heads(state: St<'_>) -> R<Vec<DocRow>> {
+    state.with_ws(|w| w.doc_heads())
+}
+#[tauri::command]
 pub async fn doc_reindex(state: St<'_>) -> R<ChangeSet> {
     state.with_ws(|w| w.reconcile_all())
 }

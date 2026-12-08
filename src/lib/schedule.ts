@@ -1,7 +1,7 @@
 import { api } from './ipc';
 import { resolveProjectPath } from './projectMap';
 import { headOf, parseRange, readFront } from './props';
-import type { DocMeta, Project, Task } from './types';
+import type { DocMeta, DocRow, Project, Task } from './types';
 
 export type ScheduleTone = 'blue' | 'emerald' | 'amber' | 'rose' | 'indigo' | 'slate';
 
@@ -217,10 +217,11 @@ export async function loadSchedule(today: string): Promise<{
   projects: Project[];
   docs: DocMeta[];
 }> {
-  const [tasks, projects, docs] = await Promise.all([
+  const [tasks, projects, docs, heads] = await Promise.all([
     api.taskList({}).catch(() => [] as Task[]),
     api.projectList().catch(() => [] as Project[]),
     api.docList().catch(() => [] as DocMeta[]),
+    api.docHeads().catch(() => [] as DocRow[]),
   ]);
 
   const projById = new Map(projects.map((p) => [p.id, p.name]));
@@ -242,14 +243,11 @@ export async function loadSchedule(today: string): Promise<{
     });
   }
 
-  // Read notes in parallel to collect frontmatter dates & ranges
-  const reads = await Promise.allSettled(docs.map((d) => api.docRead(d.id)));
-  reads.forEach((res, idx) => {
-    if (res.status !== 'fulfilled') return;
-    const doc = docs[idx];
-    const proj = resolveProjectPath(doc.path, projects).project;
-    items.push(...extractNoteSchedules(doc, res.value.content, proj?.name ?? null, today));
-  });
+  // frontmatter dates & ranges: one call for every note's frontmatter (was one doc_read per note)
+  for (const { meta, head } of heads) {
+    const proj = resolveProjectPath(meta.path, projects).project;
+    items.push(...extractNoteSchedules(meta, head, proj?.name ?? null, today));
+  }
 
   items.sort((a, b) => a.startDate.localeCompare(b.startDate) || diffDays(b.startDate, b.endDate) - diffDays(a.startDate, a.endDate));
   return { items, projects, docs };

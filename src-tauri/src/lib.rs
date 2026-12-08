@@ -48,6 +48,7 @@ pub fn run() {
             doc_graph,
             doc_backlinks,
             doc_folder,
+            doc_heads,
             folder_list,
             folder_create,
             folder_rename,

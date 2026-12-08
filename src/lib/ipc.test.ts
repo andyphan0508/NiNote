@@ -48,6 +48,7 @@ const cases: [() => Promise<unknown>, CommandName, Record<string, unknown> | und
   [() => api.docGraph(), 'doc_graph', undefined],
   [() => api.docBacklinks(3), 'doc_backlinks', { id: 3 }],
   [() => api.docFolder('a/b'), 'doc_folder', { folder: 'a/b' }],
+  [() => api.docHeads(), 'doc_heads', undefined],
   [() => api.folderList(), 'folder_list', undefined],
   [() => api.folderCreate('P/c'), 'folder_create', { path: 'P/c' }],
   [() => api.folderRename('P/c', 'P/d'), 'folder_rename', { from: 'P/c', to: 'P/d' }],
@@ -56,8 +57,8 @@ const cases: [() => Promise<unknown>, CommandName, Record<string, unknown> | und
 ];
 
 describe('ipc wrappers', () => {
-  it('covers all 44 commands', () => {
-    expect(new Set(cases.map((c) => c[1])).size).toBe(44);
+  it('covers all 45 commands', () => {
+    expect(new Set(cases.map((c) => c[1])).size).toBe(45);
   });
 
   it.each(cases)('%#: calls the right command with camelCase keys', async (call, cmd, args) => {
