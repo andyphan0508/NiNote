@@ -24,14 +24,14 @@
 
 - **100% Local-First & Riêng tư**: Toàn bộ ghi chú là file `.md` tiêu chuẩn nằm ngay trong thư mục Workspace bạn chọn — không phụ thuộc đám mây, không khóa dữ liệu, mở được bằng bất kỳ trình soạn thảo nào.
 - **Nhanh & Nhẹ**: Nhân xử lý viết bằng **Rust + SQLite (FTS5)** cho tìm kiếm tiếng Việt không dấu tức thì, đóng gói gọn nhẹ bằng **Tauri v2**.
-- **Giao diện tinh gọn chuẩn Desktop**: Bố cục thẻ nổi tách biệt, font Inter Variable hiển thị mịn, hiệu ứng chuyển cảnh nhẹ nhàng và hệ thống popup chỉnh thuộc tính gọn gàng.
+- **Giao diện tinh gọn chuẩn Desktop**: Các bố cục được chăm chút một chút để có giao diện trực quan dễ dàng sử dụng
 
 ---
 
 ## Tính năng nổi bật
 
 ### 1. Trình soạn thảo khối trực quan & Markdown hai chiều
-- Soạn thảo trực quan theo từng khối (TipTap) hoặc chuyển đổi linh hoạt sang **Markdown thô** (CodeMirror 6) mà không làm mất định dạng.
+- Soạn thảo trực quan theo từng khối hoặc chuyển đổi linh hoạt sang **Markdown thô** mà không làm mất định dạng.
 - Hỗ trợ menu lệnh nhanh `/`, liên kết giữa các ghi chú bằng `[[`, **Checklist**, **Toggle thu gọn**, **Callout**, bảng biểu, tô màu chữ/nền và thanh định dạng nổi.
 - Quản lý **Thuộc tính trang (Properties)**, **Công việc** và **Liên kết ngược (Backlinks)** ngay qua popup trên thanh công cụ đầu trang, giữ không gian viết rộng thoáng.
 
