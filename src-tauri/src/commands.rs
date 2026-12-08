@@ -231,3 +231,11 @@ pub async fn folder_delete(state: St<'_>, path: String) -> R<()> {
 pub async fn project_scan(state: St<'_>) -> R<usize> {
     state.with_ws(|w| w.projects_scan())
 }
+
+/// files of a linked source folder that match a note (read-only; walks off the async runtime)
+#[tauri::command]
+pub async fn code_suggest(repo: String, query: String) -> R<Vec<code::CodeHit>> {
+    tauri::async_runtime::spawn_blocking(move || code::suggest(Path::new(&repo), &query, 30))
+        .await
+        .map_err(|e| CoreError::InvalidInput(e.to_string()))?
+}

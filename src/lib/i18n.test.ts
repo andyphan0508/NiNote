@@ -33,7 +33,7 @@ describe('i18n', () => {
         const s = line.trim();
         if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*') || line.includes('i18n-ignore')) return;
         if (VI.test(residue(line))) untranslated.push(`${file}:${i + 1}  ${s.slice(0, 90)}`);
-        for (const [, , key] of line.matchAll(CALL)) if (VI.test(key) && !key.includes('${') && !(key.replace(/\\'/g, "'") in en)) missing.add(`${file}:${i + 1}  ${key}`);
+        for (const [, , key] of line.matchAll(CALL)) if (VI.test(key) && !key.includes('${') && !(key.replace(/\\'/g, "'").replace(/\\n/g, '\n') in en)) missing.add(`${file}:${i + 1}  ${key}`);
       });
     }
     expect(untranslated, 'Vietnamese text outside t() — wrap it, or mark the line // i18n-ignore if it is data').toEqual([]);

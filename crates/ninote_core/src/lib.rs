@@ -1,6 +1,7 @@
 
 pub mod assets;
 pub mod backup;
+pub mod code;
 pub mod db;
 pub mod docs;
 pub mod error;

@@ -51,3 +51,5 @@ export type CommandName =
   | 'recovery_list' | 'recovery_read' | 'recovery_discard' | 'recovery_save'
   | 'backup_create' | 'backup_list' | 'backup_restore'
   | 'folder_list' | 'folder_create' | 'folder_rename' | 'folder_delete' | 'project_scan';
+/** a file of a linked code folder that matches a note; side: frontend / backend / other */
+export interface CodeHit { path: string; side: 'fe' | 'be' | 'other'; score: number; line: number | null; snippet: string | null }

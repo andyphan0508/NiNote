@@ -11,6 +11,7 @@ import { bumpDocs, getState, navigate, registerFlusher, useAppState, type Route 
 import type { DocMeta, Project } from '../lib/types';
 import DocTasksPanel from './DocTasksPanel';
 import DocBacklinks from './DocBacklinks';
+import DocCode from './DocCode';
 import { AddProp, blank, PageIcon, PropList } from './DocProps';
 import { freeKey, headOf, parseRange, readFront, setProp, STATUSES, type Prop, type PropValue } from '../lib/props';
 import { resolveProjectPath, syncDocProject } from '../lib/projectMap';
@@ -25,7 +26,7 @@ const LABEL: Record<SaveState, string> = {
 const msg = errText;
 
 interface Active { saver: Autosaver; editor: EditorHandle; meta: DocMeta; hash: string }
-type ToolPanel = 'props' | 'tasks' | 'links' | null;
+type ToolPanel = 'props' | 'tasks' | 'links' | 'code' | null;
 
 export { fileTitle, retitle } from '../lib/titles';
 
@@ -386,7 +387,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
       <div className="doc-topbar">
         <div className="doc-topbar-left">
           <div className="crumbs">
-            <span>Trang</span>
+            <span>{t('Trang')}</span>
             {folders.map((f, i) => (
               <span key={i} style={{ display: 'contents' }}>
                 <Icon name="chevron" size={12} />
@@ -490,6 +491,35 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
               }
             >
               <DocBacklinks docId={route.id} />
+            </ToolPopup>
+          )}
+
+          {ready && (
+            <ToolPopup
+              open={panel === 'code'}
+              label={t('Mã nguồn liên quan')}
+              wide
+              onClose={() => setPanel(null)}
+              trigger={
+                <button
+                  type="button"
+                  className={`doc-tool-btn${panel === 'code' ? ' is-open' : ''}`}
+                  aria-expanded={panel === 'code'}
+                  onClick={() => togglePanel('code')}
+                >
+                  <Icon name="open" size={14} />
+                  <span>{t('Mã nguồn')}</span>
+                </button>
+              }
+            >
+              <DocCode
+                repo={front.props.find((p) => p.key === 'repo')?.value || null}
+                task={() => {
+                  const c = act.current?.editor.getContent() ?? '';
+                  return `${meta?.title ?? ''}\n${c.slice(headOf(c).length)}`;
+                }}
+                onRepo={(path) => setP('repo', path ? { type: 'text', value: path, items: [] } : null)}
+              />
             </ToolPopup>
           )}
 

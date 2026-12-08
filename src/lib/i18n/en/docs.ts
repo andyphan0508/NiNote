@@ -98,5 +98,17 @@ const d: Record<string, string> = {
   'Tóm tắt thuộc tính': 'Property summary',
   'Bấm để chỉnh sửa thuộc tính': 'Click to edit properties',
   'Trình soạn thảo': 'Editor',
+  'Khác': 'Other',
+  'Mã nguồn liên quan': 'Related code',
+  'Gắn thư mục code của dự án để NiNote gợi ý các file FE / BE liên quan đến ghi chú này.': "Link the project's code folder and NiNote suggests the FE / BE files related to this note.",
+  'Gắn thư mục code': 'Link code folder',
+  'Đổi': 'Change',
+  'Bỏ gắn': 'Unlink',
+  'Đang dò mã nguồn…': 'Scanning code…',
+  'Không thấy file nào khớp. Thêm tên màn hình, API hay module vào ghi chú rồi mở lại.': 'No matching files. Add a screen, API or module name to the note and open this again.',
+  'Mở trong VS Code': 'Open in VS Code',
+  'Đã chép': 'Copied',
+  'Chép prompt cho Claude Code / Codex': 'Copy prompt for Claude Code / Codex',
+  'Nhiệm vụ (từ ghi chú NiNote):\n{task}\n\nThư mục code: {repo}\nCác file có thể liên quan:\n{files}\n\nHãy đọc các file trên, tìm nguyên nhân và đề xuất bản sửa.': 'Task (from a NiNote note):\n{task}\n\nCode folder: {repo}\nFiles that may be related:\n{files}\n\nRead these files, find the cause and propose a fix.',
 };
 export default d;

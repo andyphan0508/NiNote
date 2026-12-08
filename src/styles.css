@@ -1502,3 +1502,11 @@ input.switch:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 :root[data-ui-style='dev'] .lozenge, :root[data-ui-style='dev'] .badge { border-radius: 2px; }
 :root[data-ui-style='dev'] .np-prose h1, :root[data-ui-style='dev'] .np-prose h2, :root[data-ui-style='dev'] .np-prose h3 { letter-spacing: 0; }
 :root[data-ui-style='dev'] input.switch, :root[data-ui-style='dev'] input.switch::after { border-radius: 3px; }
+
+/* Doc "Mã nguồn" panel: linked code folder + matching files */
+.doc-code-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--ds-text-subtle); line-height: 1.5; }
+.doc-code-repo { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 560; min-width: 0; }
+.doc-code-repo > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.doc-code-group h3 { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--ds-text-subtlest); margin: 4px 4px 2px; }
+.doc-code .backlink-snippet { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; white-space: pre; display: block; overflow: hidden; text-overflow: ellipsis; }
+.doc-code .backlinks { max-height: 260px; overflow-y: auto; }

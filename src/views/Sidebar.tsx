@@ -421,7 +421,7 @@ export default function Sidebar() {
               aria-expanded={!pagesClosed}
               onClick={() => toggleSection('pages')}
             >
-              <span>Trang</span>
+              <span>{t('Trang')}</span>
               <span className="nav-chev"><Icon name="chevron" size={12} /></span>
             </button>
           </div>

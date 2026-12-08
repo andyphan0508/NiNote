@@ -57,6 +57,7 @@ pub fn run() {
             folder_rename,
             folder_delete,
             project_scan,
+            code_suggest,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

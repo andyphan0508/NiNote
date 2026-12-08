@@ -52,5 +52,6 @@ const d: Record<string, string> = {
   'Chưa có note.': 'No notes yet.',
   '{n} bản cần khôi phục': '{n} version to recover|{n} versions to recover',
   'Đổi workspace': 'Switch workspace',
+  'Trang': 'Pages',
 };
 export default d;

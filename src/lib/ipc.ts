@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import type {
-  BackupInfo, ChangeSet, CmdError, Collection, DocCard, DocContent, DocRow, DocGraph, DocId, DocMeta, Project, ProjectUpdate,
+  BackupInfo, ChangeSet, CmdError, CodeHit, Collection, DocCard, DocContent, DocRow, DocGraph, DocId, DocMeta, Project, ProjectUpdate,
   RecentWorkspace, RecoveryEntry, RestoreReport, SaveResult, SearchHit, Task, TaskFilter, TaskInput,
   TaskUpdate, WorkspaceInfo,
 } from './types';
@@ -68,6 +68,7 @@ export const api = {
   folderRename: (from: string, to: string) => invoke<void>('folder_rename', { from, to }),
   folderDelete: (path: string) => invoke<void>('folder_delete', { path }),
   projectScan: () => invoke<number>('project_scan'),
+  codeSuggest: (repo: string, query: string) => invoke<CodeHit[]>('code_suggest', { repo, query }),
 };
 
 export async function pickFolder(): Promise<string | null> {
