@@ -213,7 +213,7 @@
   background: var(--ds-surface-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .np-toolbar {
-  display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 2px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
   padding: 3px 6px; flex: 1; min-width: 0;
   background: var(--ds-surface-sunken); border: 1px solid var(--ds-border); border-radius: 9px;
   font-family: var(--ds-font); font-size: 12.5px; scrollbar-width: none;

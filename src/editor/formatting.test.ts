@@ -251,6 +251,7 @@ describe('block catalogue', () => {
   it('slash menu finds Toggle and both task-list entries; toggle is offered in "Chuyển thành…"', async () => {
     const { filterBlocks, BLOCKS } = await import('./block/blocks');
     expect(filterBlocks('thu gon').map((b) => b.id)).toContain('toggle');
+    expect(filterBlocks('anh')[0].id).toBe('image'); // label match before 'Danh sách'
     expect(filterBlocks('danh sách thu gọn').map((b) => b.id)).toEqual(['toggle']);
     expect(filterBlocks('checklist').map((b) => b.id)).toContain('checklist');
     expect(filterBlocks('việc cần làm').map((b) => b.id)).toEqual(expect.arrayContaining(['task', 'checklist']));

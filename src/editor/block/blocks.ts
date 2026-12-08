@@ -59,5 +59,8 @@ export const fold = (s: string) =>
 
 export const filterBlocks = (query: string, list: BlockDef[] = BLOCKS) => {
   const q = fold(query).trim();
-  return q ? list.filter((b) => fold(`${b.label} ${b.keywords}`).includes(q)) : list;
+  if (!q) return list;
+  // a label that starts with the query first ("/anh" → Ảnh before Danh sách), then any match
+  const rank = (b: BlockDef) => (fold(b.label).startsWith(q) ? 0 : fold(b.label).split(' ').some((w) => w.startsWith(q)) ? 1 : 2);
+  return list.filter((b) => fold(`${b.label} ${b.keywords}`).includes(q)).sort((a, b) => rank(a) - rank(b));
 };

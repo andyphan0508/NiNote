@@ -28,7 +28,7 @@ describe('images in notes', () => {
     await insertImages(h.editor!, [new File([new Uint8Array([1])], 'chụp [1].png', { type: 'image/png' })]);
     await tick();
     expect(save).toHaveBeenCalledTimes(1);
-    expect(h.getContent()).toContain('đây.![chụp  1](assets/chụp [1].png)');
+    expect(h.getContent()).toContain('đây.\n\n![chụp  1](assets/chụp [1].png)') // its own line;
     expect(spy).toHaveBeenCalled();
     h.destroy();
   });

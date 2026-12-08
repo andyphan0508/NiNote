@@ -26,7 +26,16 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
     try {
       const node = { type: 'image', attrs: { src: await images.save(f), alt: altOf(f.name) } };
       if (editor.isDestroyed) return;
-      if (pos == null) editor.chain().focus().insertContent(node).run();
+      if (pos == null) {
+        // at the cursor: the image gets its own line, like a pasted screenshot in any notes app
+        const { $from, empty } = editor.state.selection;
+        const inText = empty && $from.parent.isTextblock && $from.parent.content.size > 0;
+        const c = editor.chain().focus();
+        if (inText && $from.parentOffset > 0) c.splitBlock();
+        c.insertContent(node);
+        if (inText && $from.parentOffset < $from.parent.content.size) c.splitBlock();
+        c.run();
+      }
       else editor.chain().focus().insertContentAt(pos++, node).run();
     } catch (e) {
       images.error?.(`Không chèn được ảnh ${f.name}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? String(e)}`);
