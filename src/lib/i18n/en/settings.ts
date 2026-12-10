@@ -97,5 +97,15 @@ const settings: Record<string, string> = {
   'Mục đang chọn nổi bật bằng màu chủ đạo': 'The selected item stands out in the accent color',
   'Sidebar chủ đạo + Blur': 'Accent sidebar + blur',
   'Sidebar màu chủ đạo, mục chọn hiệu ứng kính mờ': 'Accent-colored sidebar, frosted-glass selection',
+  'AI cục bộ': 'Local AI',
+  'Bật AI cục bộ': 'Turn on local AI',
+  'Tóm tắt và viết tiếp ghi chú bằng model chạy trên máy bạn (Ollama, LM Studio). Ghi chú không rời khỏi máy hoặc mạng nội bộ.': 'Summarize notes and keep writing them with a model running on your computer (Ollama, LM Studio). Notes never leave your computer or local network.',
+  'Địa chỉ máy chủ': 'Server address',
+  'Ollama: http://127.0.0.1:11434 · LM Studio: http://127.0.0.1:1234. Chỉ nhận máy này hoặc mạng nội bộ.': 'Ollama: http://127.0.0.1:11434 · LM Studio: http://127.0.0.1:1234. Only this computer or the local network is accepted.',
+  'Kiểm tra kết nối': 'Test connection',
+  'Đã kết nối: {n} model.': 'Connected: {n} model.|Connected: {n} models.',
+  'Đã kết nối, nhưng máy chủ chưa có model nào.': 'Connected, but the server has no models yet.',
+  'Chọn từ danh sách sau khi kiểm tra kết nối, hoặc gõ tên model.': 'Pick from the list after testing the connection, or type a model name.',
+  'Chưa có model? Cài Ollama rồi tải một model nhỏ, ví dụ: ollama pull qwen2.5:3b. Chỉ cần mạng ở lần tải đó.': 'No model yet? Install Ollama and download a small one, for example: ollama pull qwen2.5:3b. Only that download needs the internet.',
 };
 export default settings;

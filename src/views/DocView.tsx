@@ -12,6 +12,9 @@ import type { DocMeta, Project } from '../lib/types';
 import DocTasksPanel from './DocTasksPanel';
 import DocBacklinks from './DocBacklinks';
 import DocCode from './DocCode';
+import DocAi from './DocAi';
+import { useTheme } from '../lib/theme';
+import { appendText } from '../lib/ai';
 import { AddProp, blank, PageIcon, PropList } from './DocProps';
 import { freeKey, headOf, parseRange, readFront, setProp, STATUSES, type Prop, type PropValue } from '../lib/props';
 import { resolveProjectPath, syncDocProject } from '../lib/projectMap';
@@ -26,7 +29,7 @@ const LABEL: Record<SaveState, string> = {
 const msg = errText;
 
 interface Active { saver: Autosaver; editor: EditorHandle; meta: DocMeta; hash: string }
-type ToolPanel = 'props' | 'tasks' | 'links' | 'code' | null;
+type ToolPanel = 'props' | 'tasks' | 'links' | 'code' | 'ai' | null;
 
 export { fileTitle, retitle } from '../lib/titles';
 
@@ -380,6 +383,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
   usePins();
   const fav = isFavorite(route.id);
   const folders = meta ? meta.path.split('/').slice(0, -1) : [];
+  const aiOn = useTheme().aiEnabled;
   const togglePanel = (p: Exclude<ToolPanel, null>) => setPanel((cur) => (cur === p ? null : p));
 
   return (
@@ -520,6 +524,28 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
                 }}
                 onRepo={(path) => setP('repo', path ? { type: 'text', value: path, items: [] } : null)}
               />
+            </ToolPopup>
+          )}
+
+          {ready && aiOn && (
+            <ToolPopup
+              open={panel === 'ai'}
+              label={t('AI cục bộ')}
+              wide
+              onClose={() => setPanel(null)}
+              trigger={
+                <button
+                  type="button"
+                  className={`doc-tool-btn${panel === 'ai' ? ' is-open' : ''}`}
+                  aria-expanded={panel === 'ai'}
+                  onClick={() => togglePanel('ai')}
+                >
+                  <Icon name="edit" size={14} />
+                  <span>{t('AI')}</span>
+                </button>
+              }
+            >
+              <DocAi content={() => act.current?.editor.getContent() ?? ''} onInsert={(text) => void editFront((c) => appendText(c, text))} />
             </ToolPopup>
           )}
 

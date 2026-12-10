@@ -110,5 +110,15 @@ const d: Record<string, string> = {
   'Đã chép': 'Copied',
   'Chép prompt cho Claude Code / Codex': 'Copy prompt for Claude Code / Codex',
   'Nhiệm vụ (từ ghi chú NiNote):\n{task}\n\nThư mục code: {repo}\nCác file có thể liên quan:\n{files}\n\nHãy đọc các file trên, tìm nguyên nhân và đề xuất bản sửa.': 'Task (from a NiNote note):\n{task}\n\nCode folder: {repo}\nFiles that may be related:\n{files}\n\nRead these files, find the cause and propose a fix.',
+  'Chưa chọn model. Mở Cài đặt → AI cục bộ để kết nối Ollama hoặc LM Studio.': 'No model chosen. Open Settings → Local AI to connect Ollama or LM Studio.',
+  'Mở Cài đặt': 'Open Settings',
+  'Đang tóm tắt…': 'Summarizing…',
+  'Tóm tắt': 'Summarize',
+  'Đang viết…': 'Writing…',
+  'Viết tiếp': 'Keep writing',
+  'Model đang chạy trên máy bạn; lần đầu có thể mất vài chục giây.': 'The model is running on your computer; the first run can take a few tens of seconds.',
+  'Kết quả AI': 'AI result',
+  'Thêm vào cuối ghi chú': 'Add to end of note',
+  'Chép': 'Copy',
 };
 export default d;

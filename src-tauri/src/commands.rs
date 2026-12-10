@@ -239,3 +239,19 @@ pub async fn code_suggest(repo: String, query: String) -> R<Vec<code::CodeHit>> 
         .await
         .map_err(|e| CoreError::InvalidInput(e.to_string()))?
 }
+
+/// models offered by the local AI server (Ollama, LM Studio…) at `url`
+#[tauri::command]
+pub async fn ai_models(url: String) -> R<Vec<String>> {
+    tauri::async_runtime::spawn_blocking(move || crate::ai::models(&url))
+        .await
+        .map_err(|e| CoreError::InvalidInput(e.to_string()))?
+}
+
+/// one prompt to the local AI server; the reply text
+#[tauri::command]
+pub async fn ai_chat(url: String, model: String, system: String, prompt: String) -> R<String> {
+    tauri::async_runtime::spawn_blocking(move || crate::ai::chat(&url, &model, &system, &prompt))
+        .await
+        .map_err(|e| CoreError::InvalidInput(e.to_string()))?
+}

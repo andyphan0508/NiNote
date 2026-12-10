@@ -1,6 +1,7 @@
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { useState, type ReactNode } from 'react';
 import { errText, t } from '../lib/i18n';
+import { api } from '../lib/ipc';
 import { testNotification } from '../lib/notify';
 import { ACCENTS, SIDEBAR_STYLES, resetTheme, setTheme, useTheme, type ThemeState } from '../lib/theme';
 import { APP_VERSION, RELEASES_URL, latestRelease } from '../lib/updates';
@@ -89,6 +90,44 @@ function Updates() {
   );
 }
 
+/** Local AI: an OpenAI-compatible server on this computer or the LAN. Off by default; notes never go further. */
+function AiSettings() {
+  const s = useTheme();
+  const [models, setModels] = useState<string[]>([]);
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const check = async () => {
+    setBusy(true);
+    try {
+      const m = await api.aiModels(s.aiUrl);
+      setModels(m);
+      if (!s.aiModel && m.length) setTheme({ aiModel: m[0] });
+      setStatus(m.length ? t('Đã kết nối: {n} model.', { n: m.length }) : t('Đã kết nối, nhưng máy chủ chưa có model nào.'));
+    } catch (e) {
+      setStatus(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Section id="ai" title={t('AI cục bộ')} icon="edit">
+      <Toggle k="aiEnabled" title={t('Bật AI cục bộ')} desc={t('Tóm tắt và viết tiếp ghi chú bằng model chạy trên máy bạn (Ollama, LM Studio). Ghi chú không rời khỏi máy hoặc mạng nội bộ.')} />
+      <fieldset className="set-sub" disabled={!s.aiEnabled}>
+        <Row title={t('Địa chỉ máy chủ')} desc={t('Ollama: http://127.0.0.1:11434 · LM Studio: http://127.0.0.1:1234. Chỉ nhận máy này hoặc mạng nội bộ.')}>
+          <input type="text" className="set-input" aria-label={t('Địa chỉ máy chủ')} spellCheck={false} value={s.aiUrl} onChange={(e) => setTheme({ aiUrl: e.target.value })} />
+          <button type="button" disabled={busy} onClick={() => void check()}>{busy ? t('Đang kiểm tra…') : t('Kiểm tra kết nối')}</button>
+        </Row>
+        {status && <p className="set-note" role="status">{status}</p>}
+        <Row title={t('Model')} desc={t('Chọn từ danh sách sau khi kiểm tra kết nối, hoặc gõ tên model.')}>
+          <input type="text" className="set-input" list="ai-models" aria-label={t('Model')} spellCheck={false} value={s.aiModel} onChange={(e) => setTheme({ aiModel: e.target.value })} />
+          <datalist id="ai-models">{models.map((m) => <option key={m} value={m} />)}</datalist>
+        </Row>
+        <p className="set-note muted">{t('Chưa có model? Cài Ollama rồi tải một model nhỏ, ví dụ: ollama pull qwen2.5:3b. Chỉ cần mạng ở lần tải đó.')}</p>
+      </fieldset>
+    </Section>
+  );
+}
+
 /** All app settings on one page. Every change applies at once and is remembered on this computer. */
 export default function SettingsView() {
   const s = useTheme();
@@ -156,6 +195,8 @@ export default function SettingsView() {
         </Row>
         {testMsg && <p className="set-note" role="status">{testMsg}</p>}
       </Section>
+
+      <AiSettings />
 
       <Section id="start" title={t('Khởi động')} icon="home">
         <Toggle k="reopenLast" title={t('Mở lại workspace gần nhất')} desc={t('Tắt để luôn bắt đầu ở màn hình chọn workspace.')} />

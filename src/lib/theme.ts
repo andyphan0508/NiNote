@@ -45,6 +45,11 @@ export interface ThemeState {
   reopenLast: boolean;
   /** look for a newer release on GitHub at launch */
   updateCheck: boolean;
+  /** local AI (Ollama, LM Studio…): off until the user turns it on */
+  aiEnabled: boolean;
+  /** OpenAI-compatible server on this computer or the LAN; the Rust side refuses anything else */
+  aiUrl: string;
+  aiModel: string;
 }
 
 export const ACCENTS: { id: AccentId; label: string; swatch: string }[] = [
@@ -84,6 +89,9 @@ export const DEFAULTS: ThemeState = {
   syncNotices: true,
   reopenLast: true,
   updateCheck: false,
+  aiEnabled: false,
+  aiUrl: 'http://127.0.0.1:11434',
+  aiModel: '',
 };
 
 /** allowed values of every enum setting (booleans only need the type check) */

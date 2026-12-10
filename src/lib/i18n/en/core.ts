@@ -11,6 +11,7 @@ const core: Record<string, string> = {
   'không tương thích': 'incompatible',
   'backup hỏng': 'corrupt backup',
   'lỗi DB': 'database error',
+  'lỗi IO': 'I/O error',
   'thiếu dữ liệu ảnh': 'missing image data',
   // notices (lib/notify)
   'quá hạn': 'overdue',
@@ -24,5 +25,13 @@ const core: Record<string, string> = {
   '{n} ghi chú đổi tên': '{n} note renamed|{n} notes renamed',
   '{n} ghi chú bị xoá': '{n} note deleted|{n} notes deleted',
   'Đồng bộ từ ổ đĩa: {list}': 'Synced from disk: {list}',
+  'địa chỉ AI phải bắt đầu bằng http://': 'the AI address must start with http://',
+  'địa chỉ AI phải là máy này hoặc mạng nội bộ (127.0.0.1, 192.168.x.x, 10.x.x.x)': 'the AI address must be this computer or the local network (127.0.0.1, 192.168.x.x, 10.x.x.x)',
+  'máy chủ AI không có model này': 'the AI server does not have this model',
+  'máy chủ AI báo lỗi': 'the AI server returned an error',
+  'máy chủ AI phản hồi quá lâu': 'the AI server took too long to answer',
+  'không kết nối được máy chủ AI; hãy mở Ollama hoặc LM Studio': 'cannot reach the AI server; open Ollama or LM Studio',
+  'chưa chọn model AI': 'no AI model chosen',
+  'máy chủ AI trả về dữ liệu lạ': 'the AI server sent an unexpected reply',
 };
 export default core;

@@ -69,6 +69,8 @@ export const api = {
   folderDelete: (path: string) => invoke<void>('folder_delete', { path }),
   projectScan: () => invoke<number>('project_scan'),
   codeSuggest: (repo: string, query: string) => invoke<CodeHit[]>('code_suggest', { repo, query }),
+  aiModels: (url: string) => invoke<string[]>('ai_models', { url }),
+  aiChat: (url: string, model: string, system: string, prompt: string) => invoke<string>('ai_chat', { url, model, system, prompt }),
 };
 
 export async function pickFolder(): Promise<string | null> {

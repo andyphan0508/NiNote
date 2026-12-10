@@ -1,3 +1,4 @@
+mod ai;
 mod commands;
 mod session;
 
@@ -58,6 +59,8 @@ pub fn run() {
             folder_delete,
             project_scan,
             code_suggest,
+            ai_models,
+            ai_chat,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

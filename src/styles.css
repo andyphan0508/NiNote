@@ -1510,3 +1510,12 @@ input.switch:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 .doc-code-group h3 { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--ds-text-subtlest); margin: 4px 4px 2px; }
 .doc-code .backlink-snippet { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; white-space: pre; display: block; overflow: hidden; text-overflow: ellipsis; }
 .doc-code .backlinks { max-height: 260px; overflow-y: auto; }
+
+/* Settings: text inputs (AI server address, model) */
+.set-input { width: 260px; height: 32px; padding: 0 10px; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-surface); color: var(--ds-text); font: inherit; font-size: 13px; }
+.set-input:focus-visible { outline: 2px solid var(--ds-border-focused, var(--ds-link)); outline-offset: 1px; }
+
+/* Doc "AI" panel: two actions, an editable draft, then insert / copy / discard */
+.doc-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.doc-ai-out { width: 100%; min-height: 140px; resize: vertical; padding: 10px; border: 1px solid var(--ds-border); border-radius: 8px; background: var(--ds-surface); color: var(--ds-text); font: inherit; font-size: 13.5px; line-height: 1.55; }
+.doc-ai .badge { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
