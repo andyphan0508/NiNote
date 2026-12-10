@@ -15,10 +15,20 @@ const SYSTEM: Record<AiTask, string> = {
 // ponytail: a fixed character budget fits 4k-token models; count tokens if bigger notes need it
 const MAX = 12_000;
 
-/** the note's text without frontmatter, cut to what a small model can take: its start to summarize, its end to go on from */
+/** The ask goes after the note: small models follow a task stated last far better (no echoed sentences). */
+const ASK: Record<AiTask, string> = {
+  summary: 'Summarize the note above.',
+  continue: 'Write the next paragraph that follows the note above. Do not repeat any sentence of it.',
+};
+/** letters only Vietnamese uses; naming the language keeps a 3B model from drifting into English */
+const VIETNAMESE = /[ăâđêôơưĂÂĐÊÔƠƯạ-ỹẠ-Ỹ]/; // i18n-ignore: a character class, not UI text
+
+/** the note without frontmatter, cut to what a small model can take (its start to summarize, its end to go on from), then the ask */
 export function notePrompt(task: AiTask, content: string): string {
   const body = content.slice(headOf(content).length).trim();
-  return task === 'summary' ? body.slice(0, MAX) : body.slice(-MAX);
+  const note = task === 'summary' ? body.slice(0, MAX) : body.slice(-MAX);
+  const lang = VIETNAMESE.test(note) ? 'Reply in Vietnamese.' : 'Reply in the same language as the note.';
+  return `${note}\n\n---\n${ASK[task]} ${lang}`;
 }
 
 export function runAi(task: AiTask, content: string): Promise<string> {

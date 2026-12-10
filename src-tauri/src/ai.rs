@@ -135,6 +135,29 @@ mod tests {
         assert!(sent.contains(r#""model":"qwen""#) && sent.contains(r#""stream":false"#));
     }
 
+    /// against a real local server: `NINOTE_AI_MODEL=qwen2.5:3b cargo test -p ninote --lib live -- --ignored --nocapture`
+    /// (prompts as in src/lib/ai.ts)
+    #[test]
+    #[ignore]
+    fn live_local_model() {
+        let url = std::env::var("NINOTE_AI_URL").unwrap_or("http://127.0.0.1:11434".into());
+        let model = std::env::var("NINOTE_AI_MODEL").expect("NINOTE_AI_MODEL");
+        println!("models: {:?}", models(&url).unwrap());
+        let note = "# Họp nhóm thứ Hai\n\nĐã chốt: phát hành bản 0.2 vào ngày 20/12. Lan làm trang Cài đặt, Minh sửa lỗi đồng bộ iCloud.\nCòn mở: chưa quyết có hỗ trợ Windows ở bản này không. Cần hỏi lại khách hàng về giá gói Pro.\nRủi ro: lỗi đồng bộ có thể làm trễ một tuần.";
+        let summary = "You summarize a personal note. Reply in the same language as the note. Give 3 to 6 short Markdown bullet points with the key points, decisions and open tasks. No preamble.";
+        let cont = "You continue writing the user's note. Reply in the same language as the note and match its style. Write only the next one or two paragraphs. No preamble, do not repeat the note.";
+        let asks = [
+            ("summary", summary, "Summarize the note above. Reply in Vietnamese."),
+            ("continue", cont, "Write the next paragraph that follows the note above. Do not repeat any sentence of it. Reply in Vietnamese."),
+        ];
+        for (name, sys, ask) in asks {
+            let t = std::time::Instant::now();
+            let out = chat(&url, &model, sys, &format!("{note}\n\n---\n{ask}")).unwrap();
+            println!("--- {name} ({:.1}s)\n{out}", t.elapsed().as_secs_f32());
+            assert!(!out.is_empty());
+        }
+    }
+
     #[test]
     fn lists_models() {
         let (url, h) = serve(r#"{"data":[{"id":"qwen2.5:3b"},{"id":"llama3.2"}]}"#);
