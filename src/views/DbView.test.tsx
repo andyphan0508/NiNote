@@ -47,6 +47,17 @@ describe('DbView', () => {
     expect(screen.queryByLabelText('Tên Họp khách')).toBeNull();
   });
 
+  it('clears the typed value when the filtered column changes', async () => {
+    mock();
+    render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={vi.fn()} notePath={() => 'p/K.md'} />);
+    await screen.findByLabelText('Tên Gửi báo cáo');
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Trạng thái' } });
+    fireEvent.change(screen.getByLabelText('Giá trị cần lọc'), { target: { value: 'dang lam' } });
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Tags' } });
+    expect((screen.getByLabelText('Giá trị cần lọc') as HTMLInputElement).value).toBe('');
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+
   it('drops the property filter when its column disappears', async () => {
     mock();
     const view = render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={vi.fn()} notePath={() => 'p/K.md'} />);

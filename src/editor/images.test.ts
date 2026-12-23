@@ -85,13 +85,19 @@ describe('images in notes', () => {
     vi.useFakeTimers();
     const div = document.createElement('div');
     const h = createEditor(div, '![x](https://example.com/x.png)\n', () => {}, { mode: 'block' });
-    const button = div.querySelector<HTMLButtonElement>('.np-remote-image button')!;
-    fireEvent.click(button);
-    vi.advanceTimersByTime(30_000);
-    expect(button.hasAttribute('aria-disabled')).toBe(false);
-    expect(div.querySelector('img[data-src]')?.hasAttribute('src')).toBe(false);
-    h.destroy();
-    vi.useRealTimers();
+    try {
+      const button = div.querySelector<HTMLButtonElement>('.np-remote-image button')!;
+      const img = div.querySelector<HTMLImageElement>('img[data-src]')!;
+      fireEvent.click(button);
+      vi.advanceTimersByTime(30_000);
+      expect(button.hasAttribute('aria-disabled')).toBe(false);
+      expect(img.hasAttribute('src')).toBe(false);
+      fireEvent.click(button);
+      expect(img.getAttribute('src')).toBe('https://example.com/x.png');
+    } finally {
+      h.destroy();
+      vi.useRealTimers();
+    }
   });
 
   it('defers sources in pasted HTML and keeps the original image URL', () => {

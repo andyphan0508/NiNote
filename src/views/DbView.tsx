@@ -298,7 +298,7 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
         <input className="db-filter" type="search" aria-label={t('Lọc database')} placeholder={t('Lọc…')} value={q} onChange={(e) => setQ(e.target.value)} />
         {cols.length > 0 && (
           <>
-            <select className="db-groupby" aria-label={t('Thuộc tính cần lọc')} value={activeFilter} onChange={(e) => setFilterKey(e.target.value)}>
+            <select className="db-groupby" aria-label={t('Thuộc tính cần lọc')} value={activeFilter} onChange={(e) => { setFilterKey(e.target.value); setFilterValue(''); }}>
               <option value="">{t('Tất cả thuộc tính')}</option>
               {cols.map((c) => <option key={c.key} value={c.key}>{c.key}</option>)}
             </select>
