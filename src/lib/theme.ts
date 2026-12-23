@@ -72,7 +72,8 @@ export const DEFAULTS: ThemeState = {
   accent: 'blue',
   sidebarStyle: 'accent-focus',
   sidebarCollapsed: false,
-  lang: 'vi',
+  // follow the system on first run; a saved choice wins (parseSettings)
+  lang: globalThis.navigator?.language?.startsWith('vi') ? 'vi' : 'en',
   uiStyle: 'default',
   icons: true,
   motion: 'system',
