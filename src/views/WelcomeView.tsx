@@ -1,86 +1,138 @@
 import { useEffect, useState } from 'react';
 import { api, isCmdError, pickFolder } from '../lib/ipc';
-import { setState } from '../lib/store';
 import type { Route } from '../lib/store';
 import type { RecentWorkspace } from '../lib/types';
 import { Icon } from '../ui';
 import { errText, t } from '../lib/i18n';
+import { notice } from '../lib/notify';
+import { enterWorkspace } from '../lib/workspace';
+import { createUntitled } from './Sidebar';
 
-type Pending = { kind: 'exists' | 'init'; path: string } | null;
+type Pending = { kind: 'create' | 'init'; path: string; count: number } | { kind: 'exists'; path: string };
 
 export default function WelcomeView(_props: { route: Extract<Route, { name: 'welcome' }> }) {
   const [recent, setRecent] = useState<RecentWorkspace[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<Pending>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.workspaceRecent().then(setRecent, () => {});
   }, []);
 
-  async function run(action: 'create' | 'open', path: string) {
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
     setError(null);
-    setPending(null);
     try {
-      const ws = action === 'create' ? await api.workspaceCreate(path) : await api.workspaceOpen(path);
-      setState({ workspace: ws });
+      await action();
     } catch (e) {
-      if (isCmdError(e) && e.code === 'already_exists' && action === 'create') setPending({ kind: 'exists', path });
-      else if (isCmdError(e) && e.code === 'not_found' && action === 'open') setPending({ kind: 'init', path });
-      else setError(errText(e));
+      setError(errText(e));
+    } finally {
+      setBusy(false);
     }
   }
 
-  async function pickAnd(action: 'create' | 'open') {
-    const path = await pickFolder();
-    if (path) await run(action, path);
+  async function open(path: string, allowInit: boolean) {
+    try {
+      await enterWorkspace(await api.workspaceOpen(path));
+    } catch (e) {
+      if (!(allowInit && isCmdError(e) && e.code === 'not_found')) throw e;
+      setPending({ kind: 'init', path, count: await api.workspacePreview(path) });
+    }
+  }
+
+  async function create(selection: Extract<Pending, { count: number }>) {
+    try {
+      const workspace = await api.workspaceCreate(selection.path);
+      if (selection.kind === 'create' && selection.count === 0) {
+        // Keep Welcome visible until the first note is ready so the user lands in the editor.
+        try {
+          await createUntitled('', workspace);
+        } catch (e) {
+          await enterWorkspace(workspace);
+          notice({ kind: 'error', text: t('Không tạo được: {err}', { err: errText(e) }) });
+        }
+      } else {
+        await enterWorkspace(workspace);
+      }
+    } catch (e) {
+      if (!(isCmdError(e) && e.code === 'already_exists')) throw e;
+      setPending({ kind: 'exists', path: selection.path });
+    }
+  }
+
+  function pick(kind: 'create' | 'open') {
+    void run(async () => {
+      const path = await pickFolder();
+      if (!path) return;
+      setPending(null);
+      if (kind === 'open') await open(path, true);
+      else setPending({ kind, path, count: await api.workspacePreview(path) });
+    });
   }
 
   return (
     <main className="welcome">
-      <div className="card welcome-card">
+      <div className="card welcome-card" aria-busy={busy}>
         <div className="welcome-brand">
-          <img src="/logo.svg" alt="" className="brand-logo-img" width={44} height={44} />
+          <img src="/logo.svg" alt="" className="brand-logo-img" width={48} height={48} />
           <div>
-            <h1>NiNote <span className="brand-ver">0.1a</span></h1>
-            <p className="muted">{t('Ghi chú Markdown ngay trên máy của bạn — riêng tư, không cần mạng.')}</p>
+            <h1>NiNote</h1>
+            <p>{t('Ghi chú ngay trên máy, kể cả khi mất mạng.')}</p>
           </div>
         </div>
 
-        <div className="welcome-actions">
-          <button className="btn-primary" onClick={() => void pickAnd('create')}><Icon name="plus" />{t('Tạo workspace')}</button>
-          <button onClick={() => void pickAnd('open')}><Icon name="folder" />{t('Mở workspace')}</button>
-        </div>
-
-        {error && <p role="alert" className="error">{error}</p>}
-        {pending?.kind === 'exists' && (
-          <div role="alert" className="msg msg-warning">
-            <Icon name="warning" />
-            <div className="msg-body">
-              <span>{t('Thư mục này đã là workspace.')}</span>
-              <div className="btn-group"><button className="btn-primary" onClick={() => void run('open', pending.path)}>{t('Mở')}</button></div>
-            </div>
-          </div>
-        )}
-        {pending?.kind === 'init' && (
-          <div role="alert" className="msg">
-            <Icon name="info" />
-            <div className="msg-body">
-              <span>{t('Thư mục này chưa phải workspace. Các file .md hiện có sẽ không bị sửa.')}</span>
-              <div className="btn-group"><button className="btn-primary" onClick={() => void run('create', pending.path)}>{t('Khởi tạo ở đây')}</button></div>
-            </div>
+        {!pending && (
+          <div className="welcome-actions">
+            <button className="btn-primary" disabled={busy} onClick={() => pick('create')}>
+              <Icon name="plus" />{t('Tạo sổ ghi chú')}
+            </button>
+            <button disabled={busy} onClick={() => pick('open')}>
+              <Icon name="folder" />{t('Mở thư mục có sẵn')}
+            </button>
           </div>
         )}
 
-        {recent.length > 0 && (
-          <section className="section">
-            <h2>{t('Gần đây')}</h2>
+        {pending && (
+          <div className="welcome-selection">
+            <h2>{pending.kind === 'exists' ? t('Thư mục này đã có sổ ghi chú.') : t('Vị trí lưu sổ ghi chú')}</h2>
+            <p className="welcome-path">{pending.path}</p>
+            {pending.kind !== 'exists' && (
+              <p>{t('Tìm thấy {n} tệp Markdown. NiNote tạo thư mục .ninote để lưu dữ liệu ứng dụng và giữ nguyên các tệp hiện có.', { n: pending.count })}</p>
+            )}
+            <div className="btn-group">
+              {pending.kind === 'exists' ? (
+                <button className="btn-primary" disabled={busy} onClick={() => void run(() => open(pending.path, false))}>{t('Mở sổ ghi chú')}</button>
+              ) : (
+                <button className="btn-primary" disabled={busy} onClick={() => void run(() => create(pending))}>
+                  {pending.kind === 'create' ? t('Tạo sổ tại đây') : t('Mở thư mục này')}
+                </button>
+              )}
+              <button disabled={busy} onClick={() => pick(pending.kind === 'create' ? 'create' : 'open')}>{t('Chọn thư mục khác')}</button>
+              <button className="btn-subtle" disabled={busy} onClick={() => { setPending(null); setError(null); }}>{t('Hủy')}</button>
+            </div>
+          </div>
+        )}
+
+        {busy && <p role="status">{t('Đang mở thư mục…')}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+
+        {!pending && recent.length > 0 && (
+          <section className="welcome-recent">
+            <h2>{t('Sổ ghi chú gần đây')}</h2>
             <ul className="recent">
               {recent.map((r) => (
                 <li key={r.root}>
-                  <button disabled={!r.exists} onClick={() => void run('open', r.root)} title={r.root}>
-                    {r.name}
-                  </button>
-                  <span className="path">{r.exists ? r.root : `${r.root} (${t('không còn tồn tại')})`}</span>
+                  <Icon name="folder" />
+                  <div>
+                    {r.exists
+                      ? <button disabled={busy} onClick={() => void run(() => open(r.root, false))}>{r.name}</button>
+                      : <strong>{r.name}</strong>}
+                    <p className="path">{r.root}</p>
+                    {!r.exists && <p className="path">{t('Không tìm thấy ở vị trí cũ.')}</p>}
+                  </div>
+                  {!r.exists && <button className="btn-subtle recent-relocate" disabled={busy} onClick={() => pick('open')} aria-label={t('Tìm lại sổ {name}', { name: r.name })}>{t('Tìm lại')}</button>}
                 </li>
               ))}
             </ul>

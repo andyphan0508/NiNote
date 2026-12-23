@@ -3,9 +3,9 @@ import type { WorkspaceInfo } from './types';
 
 export type Route =
   | { name: 'welcome' }
-  | { name: 'doc'; id: number }
+  | { name: 'doc'; id: number; focusTitle?: boolean }
   | { name: 'search'; q?: string }
-  | { name: 'tasks'; projectId?: number }
+  | { name: 'tasks'; projectId?: number; taskId?: number }
   | { name: 'projects' }
   | { name: 'collections'; id?: number }
   | { name: 'backups' }

@@ -64,6 +64,14 @@
 .np-prose blockquote { margin: 0.5em 0; padding: 2px 0 2px 15px; border-left: 3px solid var(--ds-border-strong); color: var(--ds-text-subtle); }
 .np-prose hr { border: none; border-top: 1px solid var(--ds-border); margin: 1.25em 0; }
 .np-prose img { max-width: 100%; height: auto; border-radius: 8px; vertical-align: bottom; }
+.np-remote-image-controls:not([hidden]) {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  max-width: 100%; padding: 3px 7px; border: 1px solid var(--ds-border);
+  border-radius: 7px; background: var(--ds-surface-sunken); color: var(--ds-text-subtle);
+  font: 13px/1.4 var(--ds-font); overflow-wrap: anywhere; vertical-align: middle;
+}
+.np-remote-image-controls button { min-height: 24px; padding: 2px 6px; font-size: inherit; }
+.np-remote-image-controls button[aria-disabled='true'] { opacity: .65; cursor: wait; }
 .np-prose img.ProseMirror-selectednode, .np-prose .ProseMirror-selectednode { outline: 2px solid var(--ds-border-focused); outline-offset: 2px; border-radius: 6px; }
 .np-prose mark { background: var(--ds-mark); color: inherit; border-radius: 3px; padding: 0 2px; }
 .np-prose p.is-editor-empty:first-child::before,

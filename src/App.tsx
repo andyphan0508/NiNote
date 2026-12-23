@@ -8,20 +8,22 @@ import { ACCENTS, SIDEBAR_STYLES, getTheme, setTheme, useTheme, type ThemeMode }
 import { errText, t, tk } from './lib/i18n';
 import { notice, remindDue, synced } from './lib/notify';
 import { latestRelease } from './lib/updates';
+import { enterWorkspace } from './lib/workspace';
 import { views } from './routes';
 import { Icon } from './ui';
 import DashboardView from './views/DashboardView';
 import Notices from './views/Notices';
+import QuickOpen from './views/QuickOpen';
 import Sidebar, { createDatabaseNote, createUntitled } from './views/Sidebar';
-import { SHORTCUTS } from './views/shortcuts';
+import { quickOpenShortcut, SHORTCUTS } from './views/shortcuts';
 
 async function boot() {
   try {
     const cur = await api.workspaceCurrent();
-    if (cur) return setState({ workspace: cur });
+    if (cur) return enterWorkspace(cur);
     if (!getTheme().reopenLast) return;
     const recent = await api.workspaceRecent();
-    if (recent[0]?.exists) setState({ workspace: await api.workspaceOpen(recent[0].root) });
+    if (recent[0]?.exists) await enterWorkspace(await api.workspaceOpen(recent[0].root));
   } catch {
     // stay on Welcome
   }
@@ -185,18 +187,28 @@ export default function App() {
   const workspace = useAppState((s) => s.workspace);
   const route = useAppState((s) => s.route);
   const theme = useTheme();
+  const [booting, setBooting] = useState(!workspace);
+  const bootRequest = useRef<Promise<void> | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
 
   useEffect(() => {
-    void boot();
+    bootRequest.current ??= boot();
+    let mounted = true;
+    void bootRequest.current.then(() => { if (mounted) setBooting(false); });
     const GO: Record<string, Route> = { '1': { name: 'dashboard' }, '2': { name: 'tasks' }, '3': { name: 'calendar' } };
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+      if (e.defaultPrevented || e.isComposing || !(e.metaKey || e.ctrlKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       const ws = !!getState().workspace;
+      if (ws && k === 'k' && !e.shiftKey) {
+        e.preventDefault();
+        if (!e.repeat) setQuickOpen((open) => !open);
+        return;
+      }
+      if (document.querySelector('dialog.quick-open[open]')) return;
       if (k === '\\') setTheme({ sidebarCollapsed: !getTheme().sidebarCollapsed });
       else if (k === 's') void flushAll();
       else if (!ws) return;
-      else if (k === 'k') navigate({ name: 'search' });
       else if (k === ',') navigate({ name: 'settings' });
       else if (k === 'n') (e.shiftKey ? newDatabaseHere : newNoteHere)();
       else if (GO[k] && !e.shiftKey) navigate(GO[k]);
@@ -224,6 +236,7 @@ export default function App() {
       }),
     ];
     return () => {
+      mounted = false;
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('blur', onBlur);
       clearTimeout(wsTimer);
@@ -258,8 +271,10 @@ export default function App() {
   }, [workspace, theme.remind, theme.remindEveryMin, theme.remindAhead]);
 
   // a language switch (only from Settings, where no editor is open) re-mounts the tree so every t() renders again
+  if (!workspace && booting) return <main className="welcome"><p role="status">{t('Đang tải…')}</p></main>;
   if (!workspace) return <views.welcome key={theme.lang} route={{ name: 'welcome' }} />;
   const View = views[route.name] as React.ComponentType<{ route: typeof route }>;
+  const viewKey = route.name === 'doc' ? `doc-${route.id}` : route.name === 'tasks' ? `tasks-${route.taskId ?? ''}` : route.name;
   return (
     <div key={theme.lang} className={`shell${theme.sidebarCollapsed ? ' is-collapsed' : ''}`}>
       <header className="topbar">
@@ -276,26 +291,26 @@ export default function App() {
           </button>
           <img src="/logo.svg" alt="" className="brand-logo-img" width={24} height={24} />
           <span className="brand-name">NiNote</span>
-          <span className="brand-ver">0.1a</span>
         </div>
-        <button type="button" className="topbar-search" onClick={() => navigate({ name: 'search' })}>
-          <Icon name="search" />
-          <span>{t('Tìm kiếm')}</span>
-          <kbd>⌘K</kbd>
-        </button>
+        {theme.sidebarCollapsed && (
+          <button type="button" className="topbar-search" aria-haspopup="dialog" onClick={() => setQuickOpen(true)}>
+            <Icon name="search" /><span>{t('Mở nhanh')}</span><kbd>{quickOpenShortcut}</kbd>
+          </button>
+        )}
         <div className="topbar-spacer" />
         <Notices />
         <ThemeSwitcher />
         <CreateMenu />
       </header>
-      <Sidebar />
+      <Sidebar onQuickOpen={() => setQuickOpen(true)} hidden={theme.sidebarCollapsed} />
       <main className="main">
-        <div className="view-fade" key={route.name === 'doc' ? `doc-${route.id}` : route.name}>
+        <div className="view-fade" key={viewKey}>
           <Suspense fallback={<p className="muted view-loading">{t('Đang tải…')}</p>}>
             {route.name === 'welcome' ? <DashboardView /> : <View route={route} />}
           </Suspense>
         </div>
       </main>
+      {quickOpen && <QuickOpen onDismiss={() => setQuickOpen(false)} />}
     </div>
   );
 }

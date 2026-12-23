@@ -74,9 +74,15 @@ function ToolPopup({
 }
 
 /** Notion/Obsidian-style inline title: editing it renames the note's file (and its leading H1 when it matches). */
-function DocTitle({ meta, onCommit }: { meta: DocMeta; onCommit: (title: string) => Promise<void> }) {
+function DocTitle({ meta, onCommit, focus }: { meta: DocMeta; onCommit: (title: string) => Promise<void>; focus?: boolean }) {
   const [value, setValue] = useState(meta.title);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => setValue(meta.title), [meta.title]);
+  useEffect(() => {
+    if (!focus) return;
+    input.current?.focus();
+    input.current?.select();
+  }, [focus]);
   const commit = async () => {
     const t = fileTitle(value);
     if (!t || t === meta.title) return setValue(meta.title);
@@ -85,10 +91,12 @@ function DocTitle({ meta, onCommit }: { meta: DocMeta; onCommit: (title: string)
   return (
     <h1 className="doc-title">
       <input
+        ref={input}
         className="doc-title-input" aria-label={t('Tiêu đề ghi chú')} value={value} placeholder={t('Không tiêu đề')} spellCheck={false}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => void commit()}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             (e.target as HTMLInputElement).blur();
@@ -228,7 +236,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
           url: (src) => {
             const p = resolveHref(a.meta.path, src, false);
             const root = getState().workspace?.root;
-            return p && root ? convertFileSrc(`${root}/${p}`) : src;
+            return p && root ? convertFileSrc(`${root}/${p}`) : /^data:image\//i.test(src) ? src : null;
           },
           save: (f) => api.assetSave(a.meta.path, f),
           error: (m) => setError(m),
@@ -576,7 +584,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
               )}
             </div>
           )}
-          {meta ? <DocTitle meta={meta} onCommit={rename} /> : <h1 className="sr-only">{t('Không tiêu đề')}</h1>}
+          {meta ? <DocTitle meta={meta} onCommit={rename} focus={route.focusTitle} /> : <h1 className="sr-only">{t('Không tiêu đề')}</h1>}
           {ready && front.props.length > 0 && (
             <div className="doc-prop-chips" aria-label={t('Tóm tắt thuộc tính')}>
               {front.props.map((p) => {

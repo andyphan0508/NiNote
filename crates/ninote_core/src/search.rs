@@ -64,16 +64,23 @@ impl Workspace {
 
         let mut st = self.conn.prepare(
             "SELECT d.id, d.title, bm25(doc_fts, 10.0, 1.0) AS r,
-                    snippet(doc_fts, 1, char(2), char(3), '…', 12), doc_fts.body_raw
+                    snippet(doc_fts, 1, char(2), char(3), '…', 12), doc_fts.body_raw, d.path
              FROM doc_fts JOIN documents d ON d.id = doc_fts.rowid
              WHERE doc_fts MATCH ?1 ORDER BY r LIMIT ?2",
         )?;
         let rows = st.query_map(rusqlite::params![q, limit], |r| {
-            Ok((r.get::<_, f64>(2)?, r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?))
+            let raw: String = r.get(4)?;
+            let snippet: String = r.get(3)?;
+            Ok((r.get::<_, f64>(2)?, SearchHit {
+                kind: HitKind::Doc,
+                id: r.get(0)?,
+                title: r.get(1)?,
+                snippet: map_snippet(&snippet, &raw),
+                path: Some(r.get(5)?),
+            }))
         })?;
         for row in rows {
-            let (rank, id, title, snip, raw) = row?;
-            hits.push((rank, SearchHit { kind: HitKind::Doc, id, title, snippet: map_snippet(&snip, &raw) }));
+            hits.push(row?);
         }
 
         let mut st = self.conn.prepare(
@@ -86,7 +93,7 @@ impl Workspace {
         })?;
         for row in rows {
             let (rank, id, title) = row?;
-            hits.push((rank, SearchHit { kind: HitKind::Task, id, title, snippet: String::new() }));
+            hits.push((rank, SearchHit { kind: HitKind::Task, id, title, snippet: String::new(), path: None }));
         }
 
         hits.sort_by(|a, b| a.0.total_cmp(&b.0));

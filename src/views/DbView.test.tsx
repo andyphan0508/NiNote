@@ -31,6 +31,22 @@ beforeEach(() => {
 });
 
 describe('DbView', () => {
+  it('filters by a specific property and switches to a list view', async () => {
+    mock();
+    const set = vi.fn();
+    const view = render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={set} notePath={() => 'p/K.md'} />);
+    await screen.findByLabelText('Tên Gửi báo cáo');
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Trạng thái' } });
+    fireEvent.change(screen.getByLabelText('Giá trị cần lọc'), { target: { value: 'dang lam' } });
+    expect(screen.getByLabelText('Tên Gửi báo cáo')).toBeTruthy();
+    expect(screen.queryByLabelText('Tên Họp khách')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Danh sách' }));
+    expect(set).toHaveBeenCalledWith({ view: 'list' });
+    view.rerender(<DbView attrs={{ folder: 'Việc', view: 'list' }} set={set} notePath={() => 'p/K.md'} />);
+    expect(screen.getByLabelText('Tên Gửi báo cáo')).toBeTruthy();
+    expect(screen.queryByLabelText('Tên Họp khách')).toBeNull();
+  });
+
   it('folder is relative to the note, never escapes it', () => {
     expect(dbFolder('p/Kế hoạch.md', 'Việc')).toBe('p/Việc');
     expect(dbFolder('root.md', '../a/b:c')).toBe('a/b-c');

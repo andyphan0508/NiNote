@@ -7,7 +7,10 @@ import Sidebar from './Sidebar';
 
 const m = (id: number, path: string) => ({ id, path, title: path, size: 0, mtimeMs: 0 });
 
-beforeEach(() => setState({ workspace: { root: '/w', name: 'w' }, route: { name: 'welcome' }, recoveryCount: 0 }));
+beforeEach(() => {
+  localStorage.clear();
+  setState({ workspace: { root: '/w', name: 'w' }, route: { name: 'welcome' }, recoveryCount: 0 });
+});
 
 describe('Sidebar', () => {
   it('nests tree from paths', async () => {
@@ -40,8 +43,8 @@ describe('Sidebar', () => {
       },
     });
     render(<Sidebar />);
-    fireEvent.click(screen.getByText('Note mới'));
-    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7 }));
+    fireEvent.click(screen.getByText('Ghi chú mới'));
+    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7, focusTitle: true }));
     expect(paths).toEqual(['Không tiêu đề.md', 'Không tiêu đề 2.md']);
   });
 
@@ -67,11 +70,12 @@ describe('Sidebar', () => {
 
   it('switch workspace flushes then closes', async () => {
     const order: string[] = [];
-    registerFlusher(async () => void order.push('flush'));
+    const unregister = registerFlusher(async () => void order.push('flush'));
     mockCommands({ doc_list: () => [], workspace_close: () => void order.push('close') });
     render(<Sidebar />);
-    fireEvent.click(screen.getByText('Đổi workspace'));
+    fireEvent.click(screen.getByText('Đổi sổ ghi chú'));
     await waitFor(() => expect(getState().workspace).toBeNull());
+    unregister();
     expect(order).toEqual(['flush', 'close']);
   });
 
@@ -98,6 +102,8 @@ describe('Sidebar projects & folders', () => {
     const folder = vi.fn();
     mockCommands({ doc_list: () => [], folder_list: () => ['Alpha'], project_list: () => [proj], project_create: create, folder_create: folder });
     render(<Sidebar />);
+    expect(screen.queryByText('Dự án mới')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tổ chức' }));
     fireEvent.click(screen.getByText('Dự án mới'));
     fireEvent.change(screen.getByLabelText('Tên dự án'), { target: { value: 'Beta' } });
     fireEvent.click(screen.getByText('Lưu'));

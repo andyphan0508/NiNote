@@ -4,10 +4,11 @@ import { api, isCmdError } from '../lib/ipc';
 import { syncDocProject } from '../lib/projectMap';
 import { bumpDocs, flushAll, navigate, setState, useAppState } from '../lib/store';
 import type { Route } from '../lib/store';
-import type { DocMeta, Project } from '../lib/types';
+import type { DocMeta, Project, WorkspaceInfo } from '../lib/types';
 import { Icon, type IconName } from '../ui';
 import { pins, usePins } from '../lib/pins';
 import { errText, t, tk } from '../lib/i18n';
+import { quickOpenShortcut } from './shortcuts';
 
 interface Node { name: string; path: string; dirs: Map<string, Node>; docs: DocMeta[] }
 
@@ -32,9 +33,9 @@ const COLLAPSED_KEY = 'ninote.sidebar.sections';
 
 function loadCollapsed(): Record<string, boolean> {
   try {
-    return JSON.parse(globalThis.localStorage?.getItem(COLLAPSED_KEY) || '{}') as Record<string, boolean>;
+    return { organize: true, ...JSON.parse(globalThis.localStorage?.getItem(COLLAPSED_KEY) || '{}') } as Record<string, boolean>;
   } catch {
-    return {};
+    return { organize: true };
   }
 }
 
@@ -43,7 +44,6 @@ const NAV: [string, IconName, Route][] = [
   [tk('Trang chủ'), 'home', { name: 'dashboard' }],
   [tk('Lịch làm việc'), 'calendar', { name: 'calendar' }],
   [tk('Đồ thị ghi chú'), 'graph', { name: 'graph' }],
-  [tk('Tìm kiếm'), 'search', { name: 'search' }],
   [tk('Việc cần làm'), 'tasks', { name: 'tasks' }],
   [tk('Dự án'), 'project', { name: 'projects' }],
   [tk('Bộ sưu tập'), 'collection', { name: 'collections' }],
@@ -69,9 +69,11 @@ export async function createDatabaseNote(dir = '') {
 }
 
 /** Create "Không tiêu đề[ N].md" (inside `dir` if given) with the first free name and open it. */
-export async function createUntitled(dir = '') {
+export async function createUntitled(dir = '', workspace?: WorkspaceInfo) {
   const meta = await newNote(dir);
-  navigate({ name: 'doc', id: meta.id });
+  const route = { name: 'doc', id: meta.id, focusTitle: true } as const;
+  if (workspace) setState({ workspace, route });
+  else navigate(route);
 }
 /** Create "Không tiêu đề[ N].md" in `dir` with the first free name. */
 export async function newNote(dir = '', content = '') {
@@ -87,7 +89,7 @@ export async function newNote(dir = '', content = '') {
   }
 }
 
-export default function Sidebar() {
+export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => void; hidden?: boolean }) {
   const workspace = useAppState((s) => s.workspace);
   const docsVersion = useAppState((s) => s.docsVersion);
   const recoveryCount = useAppState((s) => s.recoveryCount);
@@ -385,26 +387,31 @@ export default function Sidebar() {
   const isCur = (r: Route) => route.name === r.name || (r.name === 'dashboard' && route.name === 'welcome');
   const initial = (workspace?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
   const pagesClosed = !!collapsed.pages;
+  const organizeClosed = !!collapsed.organize;
 
   return (
-    <nav className="sidebar" aria-label={t('Thanh bên')}>
+    <nav className="sidebar" aria-label={t('Thanh bên')} inert={hidden}>
       <div className="sidebar-scroll">
         <div className="space-header">
           <span className="space-avatar" aria-hidden>{initial}</span>
           <div style={{ minWidth: 0 }}>
             <div className="space-name" title={workspace?.root}>{workspace?.name}</div>
-            <div className="space-kind">Workspace</div>
+            <div className="space-kind">{t('Lưu trên máy')}</div>
           </div>
         </div>
 
-        <div className="nav-section">
-          {NAV.map(([label, icon, r]) => (
-            <button key={r.name} className="nav-item" aria-current={isCur(r) ? 'page' : undefined} onClick={() => navigate(r)}>
-              <Icon name={icon} />
-              {t(label)}
+        <div className="nav-section sidebar-actions">
+          <button className="btn-primary sidebar-new" onClick={() => void guard(() => createUntitled())}>
+            <Icon name="plus" />{t('Ghi chú mới')}
+          </button>
+          {onQuickOpen && (
+            <button className="nav-item sidebar-search" aria-haspopup="dialog" onClick={onQuickOpen}>
+              <Icon name="search" />{t('Mở nhanh')}<kbd>{quickOpenShortcut}</kbd>
             </button>
-          ))}
+          )}
         </div>
+        {notice && <p role="status" className="sidebar-notice">{notice}</p>}
+        {error && <p role="alert" className="error">{error}</p>}
 
         {quick('fav', t('Yêu thích'), pins('fav'))}
         {quick('recent', t('Gần đây'), pins('recent'))}
@@ -421,30 +428,36 @@ export default function Sidebar() {
               aria-expanded={!pagesClosed}
               onClick={() => toggleSection('pages')}
             >
-              <span>{t('Trang')}</span>
+              <span>{t('Thư mục')}</span>
               <span className="nav-chev"><Icon name="chevron" size={12} /></span>
             </button>
           </div>
           {!pagesClosed && (
             <>
-              <button className="nav-item" onClick={() => void guard(() => createUntitled())}>
-                <Icon name="plus" />
-                {t('Note mới')}
-              </button>
+              {docs.length === 0 && folders.length === 0
+                ? <p className="sidebar-empty">{t('Chưa có ghi chú.')}</p>
+                : renderNode(buildTree(docs, folders))}
+            </>
+          )}
+        </div>
+        <div className="nav-section">
+          <button type="button" className={`nav-heading nav-heading-btn${organizeClosed ? ' is-collapsed' : ''}`} aria-expanded={!organizeClosed} onClick={() => toggleSection('organize')}>
+            <span>{t('Tổ chức')}</span><span className="nav-chev"><Icon name="chevron" size={12} /></span>
+          </button>
+          {!organizeClosed && (
+            <>
+              {NAV.map(([label, icon, r]) => (
+                <button key={r.name} className="nav-item" aria-current={isCur(r) ? 'page' : undefined} onClick={() => navigate(r)}>
+                  <Icon name={icon} />{t(label)}
+                </button>
+              ))}
               <button className="nav-item" onClick={() => void guard(() => createDatabaseNote().then(() => {}))}>
-                <Icon name="collection" />
-                {t('Bảng database')}
+                <Icon name="collection" />{t('Bảng database')}
               </button>
               <button className="nav-item" onClick={() => setNaming({ parent: '', value: '' })}>
-                <Icon name="project" />
-                {t('Dự án mới')}
+                <Icon name="project" />{t('Dự án mới')}
               </button>
               {naming && !naming.rename && naming.parent === '' && nameForm(t('Tên dự án'))}
-              {notice && <p role="status" className="sidebar-notice">{notice}</p>}
-              {error && <p role="alert" className="error">{error}</p>}
-              {docs.length === 0 && folders.length === 0
-                ? <p className="muted" style={{ padding: '4px 8px' }}>{t('Chưa có note.')}</p>
-                : renderNode(buildTree(docs, folders))}
             </>
           )}
         </div>
@@ -453,16 +466,16 @@ export default function Sidebar() {
       <div className="sidebar-footer nav-section">
         <button className="nav-item" aria-current={isCur({ name: 'backups' }) ? 'page' : undefined} onClick={() => navigate({ name: 'backups' })}>
           <Icon name="backup" />
-          Backup
+          {t('Sao lưu')}
         </button>
         <button className="nav-item" aria-current={isCur({ name: 'recovery' }) ? 'page' : undefined} onClick={() => navigate({ name: 'recovery' })}>
           <Icon name="recovery" />
-          {t('Khôi phục')}
+          {t('Khôi phục bản nháp')}
           {recoveryCount > 0 && <span className="badge badge-important" aria-label={t('{n} bản cần khôi phục', { n: recoveryCount })}>{recoveryCount}</span>}
         </button>
         <button className="nav-item" onClick={() => void switchWorkspace()}>
           <Icon name="swap" />
-          {t('Đổi workspace')}
+          {t('Đổi sổ ghi chú')}
         </button>
         <button className="nav-item" aria-current={isCur({ name: 'settings' }) ? 'page' : undefined} onClick={() => navigate({ name: 'settings' })}>
           <Icon name="sliders" />

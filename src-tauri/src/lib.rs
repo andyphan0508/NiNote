@@ -17,6 +17,7 @@ pub fn run() {
             workspace_close,
             workspace_current,
             workspace_recent,
+            workspace_preview,
             doc_list,
             doc_read,
             doc_create,

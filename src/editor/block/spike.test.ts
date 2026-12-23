@@ -34,6 +34,11 @@ const samples: Record<string, string> = {
 };
 
 describe('@tiptap/markdown spike', () => {
+  it('round-trips the list database view', () => {
+    const markdown = '<div data-db="Công việc" data-view="list"></div>';
+    expect(sourceReason(markdown)).toBeNull();
+    expect(rt(markdown)).toContain(markdown);
+  });
   it('hostile.md safe subset is non-trivial', () => {
     expect(hostileSafe).toContain('**đậm**');
     expect(hostileSafe).toContain('- [ ] task chưa xong');
