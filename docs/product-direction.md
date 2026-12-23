@@ -37,7 +37,7 @@ Nguyên tắc: không khoá dữ liệu, không lấy lại tính năng đã ph�
 | **0. Phát hành được** (tuần 1–4) | Hoàn tất và commit 0.2; thêm LICENSE; README tiếng Anh; ngôn ngữ theo máy; ký + notarize macOS (Apple Developer 99 USD/năm); ra v0.2 | Cài được mà không cần `xattr`; test xanh |
 | **1. Ra mắt** (tháng 2–3) | Trang giới thiệu có nút đặt trước; video 60 giây về luồng ghi chú → file → agent; đăng Show HN, r/rust, r/ClaudeAI, nhóm dev Việt; phỏng vấn 10 dev | **≥ 20 đơn đặt trước, hoặc ≥ 500 lượt tải và ≥ 10 người phản hồi dùng hằng tuần** |
 | **2. Pro** (tháng 4–5) | MCP server, nhiều repo, kích hoạt license | Người đặt trước dùng được |
-| **3. Lớn dần** (tháng 6–12) | Làm theo phản hồi; mỗi tháng một bản phát hành và một bài viết | Mốc 12 tháng: 100 bản (khoảng 2.700 USD trước thuế thu nhập) |
+| **3. Lớn dần** (tháng 6–12) | Làm theo phản hồi; mỗi tháng một bản phát hành và một bài viết | Mốc 12 tháng: 100 bản (khoảng 2.600 USD sau phí Polar, xem [thủ tục bán từ Việt Nam](selling-from-vietnam.md)) |
 
 Nếu không đạt cửa ở giai đoạn 1: không xây Pro, phỏng vấn lại rồi đổi điểm khác biệt.
 
