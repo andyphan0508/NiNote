@@ -36,6 +36,23 @@ Mốc 100 bản giá 29 USD là khoảng 75 triệu đồng (tỷ giá giả đ�
 - [Phí gói miễn phí](https://polar.sh/docs/merchant-of-record/fees): 5% + 0,50 USD mỗi giao dịch, thêm 1,5% với thẻ phát hành ngoài Mỹ, 15 USD mỗi khiếu nại thẻ. Bán 29 USD cho thẻ ngoài Mỹ còn khoảng 26,6 USD trước phí rút tiền.
 - [Rút tiền](https://polar.sh/docs/features/finance/payouts): 0,25% + 0,25 USD mỗi lần, có thể thêm tối đa 1,25% phí chuyển xuyên biên giới và 2 USD nếu 30 ngày trước không rút. Tiền giao dịch mới bị giữ 7 ngày.
 
+## Nếu dùng SePay
+
+SePay **không phải** merchant of record: bạn là người bán trực tiếp, tiền vào thẳng tài khoản ngân hàng của bạn. [Cổng thanh toán](https://sepay.vn/cong-thanh-toan-truc-tuyen.html) nhận đơn và báo về máy chủ của bạn khi khách đã trả.
+
+| | Polar | SePay |
+| --- | --- | --- |
+| Cá nhân dùng được | Có, sau khi xác minh danh tính | Chuyển khoản VietQR. Thẻ quốc tế và NAPAS [đòi giấy phép kinh doanh](https://sepay.vn/cong-thanh-toan-the-quoc-te.html) |
+| Khách nước ngoài | Có | Thực tế là không, nếu chỉ có VietQR |
+| Thuế ở nước người mua | Polar lo | Không lo |
+| License key | Có sẵn | Tài liệu không nhắc tới: tự sinh key và gửi cho khách bằng máy chủ riêng (ví dụ Cloudflare Worker nhận IPN) |
+| Hoàn tiền, khiếu nại | Qua Polar | Tự xử lý |
+| Phí | 5% + 0,50 USD, thêm 1,5% thẻ ngoài Mỹ | [Gói miễn phí 50 giao dịch/tháng](https://sepay.vn/bang-gia.html); VietQR 200–500 đ/giao dịch (bảng giá lại ghi không thu phí theo giao dịch) |
+
+**Thủ tục khác đi ở điểm nào:** khách đặt mua và quét QR ngay trên trang của bạn, nên trang đó nhiều khả năng là nền tảng có chức năng đặt hàng trực tuyến và phải thông báo trước khi bán. Đây là suy luận từ quy định ở trên. Thuế vẫn như cũ: tự kê khai, ngưỡng 1 tỷ tính trên tổng doanh thu từ mọi kênh. Trang của SePay không nói về thuế hay hoá đơn cho người mua.
+
+**Khuyến nghị:** bắt đầu bằng Polar, vì khách mục tiêu là lập trình viên toàn cầu. Thêm SePay làm kênh VND cho khách Việt khi có người Việt hỏi mua mà không có thẻ quốc tế.
+
 ## Thứ tự làm
 
 1. Tra mã số thuế cá nhân.
