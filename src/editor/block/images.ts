@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
-import { Plugin } from '@tiptap/pm/state';
+import { Plugin, type Transaction } from '@tiptap/pm/state';
 import { errText, t } from '../../lib/i18n';
 
 /**
@@ -67,7 +67,15 @@ function remoteImage(img: HTMLImageElement, url: URL) {
   controls.append(label, button, status);
   dom.append(img, controls);
 
+  let stalled: ReturnType<typeof setTimeout> | undefined;
+  const fail = () => {
+    clearTimeout(stalled);
+    img.removeAttribute('src');
+    button.removeAttribute('aria-disabled');
+    status.textContent = t('Không tải được ảnh.');
+  };
   img.addEventListener('load', () => {
+    clearTimeout(stalled);
     img.hidden = false;
     const focused = document.activeElement === button;
     controls.hidden = true;
@@ -76,16 +84,14 @@ function remoteImage(img: HTMLImageElement, url: URL) {
       img.focus({ preventScroll: true });
     }
   });
-  img.addEventListener('error', () => {
-    img.removeAttribute('src');
-    button.removeAttribute('aria-disabled');
-    status.textContent = t('Không tải được ảnh.');
-  });
+  img.addEventListener('error', fail);
   button.addEventListener('click', () => {
     if (button.hasAttribute('aria-disabled')) return;
     button.setAttribute('aria-disabled', 'true');
     status.textContent = t('Đang tải ảnh…');
     img.src = url.href;
+    // a request that neither loads nor errors would leave the button dead
+    stalled = setTimeout(fail, 30_000);
   });
   return { dom, stopEvent: (event: Event) => event.target === button };
 }
@@ -94,10 +100,16 @@ function remoteImage(img: HTMLImageElement, url: URL) {
 export async function insertImages(editor: Editor, files: File[], pos?: number) {
   const images = optionsOf(editor);
   if (!images) return;
+  // the user can keep typing while a file is saved: carry the drop position through those edits
+  // (our own insert maps it past the new image, so the next file lands after it)
+  const follow = ({ transaction }: { transaction: Transaction }) => {
+    if (pos != null) pos = transaction.mapping.map(pos);
+  };
+  editor.on('transaction', follow);
   for (const f of files) {
     try {
       const node = { type: 'image', attrs: { src: await images.save(f), alt: altOf(f.name) } };
-      if (editor.isDestroyed) return;
+      if (editor.isDestroyed) break;
       if (pos == null) {
         // at the cursor: the image gets its own line, like a pasted screenshot in any notes app
         const { $from, empty } = editor.state.selection;
@@ -108,11 +120,12 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
         if (inText && $from.parentOffset < $from.parent.content.size) c.splitBlock();
         c.run();
       }
-      else editor.chain().focus().insertContentAt(pos++, node).run();
+      else editor.chain().focus().insertContentAt(pos, node).run();
     } catch (e) {
       images.error?.(t('Không chèn được ảnh {name}: {err}', { name: f.name, err: errText(e) }));
     }
   }
+  editor.off('transaction', follow);
 }
 
 /** File picker → insert at the cursor ("/Ảnh", toolbar button). */

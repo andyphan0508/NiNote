@@ -178,7 +178,6 @@ const d: Record<string, string> = {
   'Tìm thấy {n} tệp Markdown. DeckNote tạo thư mục .ninote để lưu dữ liệu ứng dụng và giữ nguyên các tệp hiện có.': 'Found {n} Markdown files. DeckNote adds a .ninote folder for app data and leaves existing files intact.',
   'Mở sổ ghi chú': 'Open notebook',
   'Tạo sổ tại đây': 'Create notebook here',
-  'Mở thư mục này': 'Open this folder',
   'Chọn thư mục khác': 'Choose another folder',
   'Hủy': 'Cancel',
   'Đang mở thư mục…': 'Opening folder…',

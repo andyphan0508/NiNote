@@ -15,10 +15,10 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
   const [query, setQuery] = useState('');
-  const [result, setResult] = useState<{ query: string; hits: SearchHit[]; failed?: boolean } | null>(null);
+  const [result, setResult] = useState<{ query: string; version: number; hits: SearchHit[]; failed?: boolean } | null>(null);
   const [active, setActive] = useState(0);
   const term = query.trim();
-  const current = result?.query === term ? result : null;
+  const current = result?.query === term && result.version === docsVersion ? result : null;
   const hits = current?.hits ?? [];
   const selected = hits[Math.min(active, hits.length - 1)];
   const optionId = (hit: SearchHit) => `${listId}-${hit.kind}-${hit.id}`;
@@ -52,9 +52,9 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
           if (!notes.length) notes = (await api.docRecent(6)).map(({ meta }) => meta);
           matches = notes.map(({ id, title, path }) => ({ kind: 'doc', id, title, path, snippet: '' }));
         }
-        if (!ignore) setResult({ query: term, hits: matches });
+        if (!ignore) setResult({ query: term, version: docsVersion, hits: matches });
       } catch {
-        if (!ignore) setResult({ query: term, hits: [], failed: true });
+        if (!ignore) setResult({ query: term, version: docsVersion, hits: [], failed: true });
       }
     }
     const timer = window.setTimeout(() => void load(), term ? 90 : 0);

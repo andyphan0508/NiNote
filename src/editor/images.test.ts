@@ -68,6 +68,32 @@ describe('images in notes', () => {
     h.destroy();
   });
 
+  it('keeps a dropped image where it was dropped while the file is still saving', async () => {
+    const div = document.createElement('div');
+    let done = (_: string) => {};
+    const save = () => new Promise<string>((r) => (done = r));
+    const h = createEditor(div, 'abc\n', () => {}, { mode: 'block', images: { url: (s) => s, save } });
+    const pending = insertImages(h.editor!, [new File([], 'a.png', { type: 'image/png' })], 4);
+    h.editor!.commands.insertContentAt(1, 'xyz ');
+    done('assets/a.png');
+    await pending;
+    expect(h.getContent()).toContain('xyz abc![a](assets/a.png)');
+    h.destroy();
+  });
+
+  it('lets a stalled remote image be retried', () => {
+    vi.useFakeTimers();
+    const div = document.createElement('div');
+    const h = createEditor(div, '![x](https://example.com/x.png)\n', () => {}, { mode: 'block' });
+    const button = div.querySelector<HTMLButtonElement>('.np-remote-image button')!;
+    fireEvent.click(button);
+    vi.advanceTimersByTime(30_000);
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+    expect(div.querySelector('img[data-src]')?.hasAttribute('src')).toBe(false);
+    h.destroy();
+    vi.useRealTimers();
+  });
+
   it('defers sources in pasted HTML and keeps the original image URL', () => {
     const div = document.createElement('div');
     const h = createEditor(div, '', () => {}, { mode: 'block' });

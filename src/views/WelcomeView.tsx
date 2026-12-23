@@ -106,7 +106,7 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
                 <button className="btn-primary" disabled={busy} onClick={() => void run(() => open(pending.path, false))}>{t('Mở sổ ghi chú')}</button>
               ) : (
                 <button className="btn-primary" disabled={busy} onClick={() => void run(() => create(pending))}>
-                  {pending.kind === 'create' ? t('Tạo sổ tại đây') : t('Mở thư mục này')}
+                  {pending.kind === 'create' ? t('Tạo sổ tại đây') : t('Khởi tạo ở đây')}
                 </button>
               )}
               <button disabled={busy} onClick={() => pick(pending.kind === 'create' ? 'create' : 'open')}>{t('Chọn thư mục khác')}</button>

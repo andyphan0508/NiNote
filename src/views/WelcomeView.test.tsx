@@ -62,7 +62,7 @@ describe('WelcomeView', () => {
     fireEvent.click(screen.getByText('Mở thư mục có sẵn'));
     expect(await screen.findByText(/Tìm thấy 5 tệp Markdown/)).toBeTruthy();
     expect(create).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Mở thư mục này'));
+    fireEvent.click(screen.getByText('Khởi tạo ở đây'));
     await waitFor(() => expect(getState().workspace).toEqual(ws));
     expect(create).toHaveBeenCalledWith({ path: '/w' });
     expect(getState().route).toEqual({ name: 'dashboard' });

@@ -1,7 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getState, setState } from '../lib/store';
+import { bumpDocs, getState, setState } from '../lib/store';
 import { mockCommands } from '../test/ipc';
 import QuickOpen from './QuickOpen';
 
@@ -71,6 +71,16 @@ describe('Quick Open', () => {
     expect(getState().route).toEqual({ name: 'doc', id: 1 });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(getState().route).toEqual({ name: 'doc', id: 3 });
+  });
+
+  it('never opens a result from before the notes changed', async () => {
+    mockCommands({ doc_recent: () => [], search: () => [{ kind: 'doc', id: 2, title: 'Gone', snippet: '' }] });
+    const { input } = showQuickOpen();
+    fireEvent.change(input, { target: { value: 'gone' } });
+    await screen.findByRole('option');
+    act(() => bumpDocs());
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(getState().route).toEqual({ name: 'doc', id: 1 });
   });
 
   it('never opens a stale result while a new query is loading', async () => {

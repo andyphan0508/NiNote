@@ -20,7 +20,7 @@ import { quickOpenShortcut, SHORTCUTS } from './views/shortcuts';
 async function boot() {
   try {
     const cur = await api.workspaceCurrent();
-    if (cur) return enterWorkspace(cur);
+    if (cur) return await enterWorkspace(cur);
     if (!getTheme().reopenLast) return;
     const recent = await api.workspaceRecent();
     if (recent[0]?.exists) await enterWorkspace(await api.workspaceOpen(recent[0].root));
