@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "NiNote",
+  "productName": "DeckNote",
   "version": "0.1.0-a",
-  "identifier": "app.ninote.desktop",
+  "identifier": "app.decknote.notes",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "NiNote 0.1a",
+        "title": "DeckNote 0.1a",
         "width": 1200,
         "height": 800,
         "dragDropEnabled": false

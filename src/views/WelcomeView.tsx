@@ -78,7 +78,7 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
         <div className="welcome-brand">
           <img src="/logo.svg" alt="" className="brand-logo-img" width={48} height={48} />
           <div>
-            <h1>NiNote</h1>
+            <h1>DeckNote</h1>
             <p>{t('Ghi chú ngay trên máy, kể cả khi mất mạng.')}</p>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function WelcomeView(_props: { route: Extract<Route, { name: 'wel
             <h2>{pending.kind === 'exists' ? t('Thư mục này đã có sổ ghi chú.') : t('Vị trí lưu sổ ghi chú')}</h2>
             <p className="welcome-path">{pending.path}</p>
             {pending.kind !== 'exists' && (
-              <p>{t('Tìm thấy {n} tệp Markdown. NiNote tạo thư mục .ninote để lưu dữ liệu ứng dụng và giữ nguyên các tệp hiện có.', { n: pending.count })}</p>
+              <p>{t('Tìm thấy {n} tệp Markdown. DeckNote tạo thư mục .ninote để lưu dữ liệu ứng dụng và giữ nguyên các tệp hiện có.', { n: pending.count })}</p>
             )}
             <div className="btn-group">
               {pending.kind === 'exists' ? (

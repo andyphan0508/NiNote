@@ -217,7 +217,7 @@ export default function App() {
     };
     const onBlur = () => void flushAll();
     if (getTheme().updateCheck) {
-      latestRelease().then((r) => r?.newer && notice({ kind: 'sync', text: t('Có bản NiNote mới: {name}', { name: r.name }), go: { name: 'settings' } }), () => {});
+      latestRelease().then((r) => r?.newer && notice({ kind: 'sync', text: t('Có bản DeckNote mới: {name}', { name: r.name }), go: { name: 'settings' } }), () => {});
     }
     let wsTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener('keydown', onKey);
@@ -290,7 +290,7 @@ export default function App() {
             <Icon name="sidebar" size={16} />
           </button>
           <img src="/logo.svg" alt="" className="brand-logo-img" width={24} height={24} />
-          <span className="brand-name">NiNote</span>
+          <span className="brand-name">DeckNote</span>
         </div>
         {theme.sidebarCollapsed && (
           <button type="button" className="topbar-search" aria-haspopup="dialog" onClick={() => setQuickOpen(true)}>

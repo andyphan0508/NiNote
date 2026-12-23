@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo.png" alt="NiNote logo" width="112" height="112" />
+  <img src="public/logo.png" alt="DeckNote logo" width="112" height="112" />
 </p>
 
-<h1 align="center">NiNote</h1>
+<h1 align="center">DeckNote</h1>
 
 <p align="center"><strong>Local-first Markdown notes for developers. Your notes stay next to your code, on your machine.</strong></p>
 
@@ -10,7 +10,7 @@
 
 ---
 
-NiNote is a desktop notes app. Every note is a plain `.md` file in a folder you choose: no account, no cloud, readable by any editor. The core is Rust + SQLite (FTS5), packaged with Tauri v2.
+DeckNote is a desktop notes app. Every note is a plain `.md` file in a folder you choose: no account, no cloud, readable by any editor. The core is Rust + SQLite (FTS5), packaged with Tauri v2.
 
 ## Features
 
@@ -27,7 +27,7 @@ NiNote is a desktop notes app. Every note is a plain `.md` file in a folder you 
 
 ## Download
 
-Installers for 0.1a are on [GitHub Releases](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a): `.dmg` (macOS), `.exe` (Windows), `.deb` / `.rpm` (Linux).
+Installers for 0.1a (published under the old name, NiNote) are on [GitHub Releases](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a): `.dmg` (macOS), `.exe` (Windows), `.deb` / `.rpm` (Linux).
 
 The 0.1a macOS build is not signed. If macOS refuses to open it, run `xattr -cr /Applications/NiNote.app`.
 
@@ -52,7 +52,7 @@ pnpm tauri dev
 
 ## Support
 
-If NiNote helps you, you can buy the author a coffee with the [VietQR code](public/support-qr.jpg).
+If DeckNote helps you, you can buy the author a coffee with the [VietQR code](public/support-qr.jpg).
 
 ## License
 

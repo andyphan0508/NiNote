@@ -1,5 +1,5 @@
 [package]
-name = "ninote"
+name = "decknote"
 version = "0.1.0-a"
 description = "A Tauri App"
 authors = ["you"]

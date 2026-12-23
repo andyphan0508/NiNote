@@ -1,4 +1,4 @@
-/* NiNote block editor. Uses the app's --ds-* tokens; light/dark follows prefers-color-scheme. */
+/* DeckNote block editor. Uses the app's --ds-* tokens; light/dark follows prefers-color-scheme. */
 :root {
   --np-t-gray: #6b7280; --np-t-brown: #9a634b; --np-t-orange: #c2610c; --np-t-yellow: #a16207; --np-t-green: #2f7a53;
   --np-t-blue: #2563eb; --np-t-purple: #7c3aed; --np-t-pink: #be185d; --np-t-red: #dc2626;

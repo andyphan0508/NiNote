@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo.png" alt="NiNote Logo" width="112" height="112" />
+  <img src="public/logo.png" alt="DeckNote Logo" width="112" height="112" />
 </p>
 
-<h1 align="center">NiNote</h1>
+<h1 align="center">DeckNote</h1>
 
 <p align="center">
   <strong>Ứng dụng ghi chú Markdown, quản lý Database kiểu Notion và Lịch làm việc — lưu trữ hoàn toàn trên máy của bạn.</strong>
@@ -22,7 +22,7 @@
 
 ## Giới thiệu
 
-**NiNote** là ứng dụng ghi chú và tổ chức công việc cá nhân dành cho desktop, kết hợp trải nghiệm trực quan mượt mà của **Notion** với sự tự do, bền vững của **Markdown thuần (`.md`)** lưu trực tiếp trên ổ đĩa của bạn.
+**DeckNote** là ứng dụng ghi chú và tổ chức công việc cá nhân dành cho desktop, kết hợp trải nghiệm trực quan mượt mà của **Notion** với sự tự do, bền vững của **Markdown thuần (`.md`)** lưu trực tiếp trên ổ đĩa của bạn.
 
 - **100% Local-First & Riêng tư**: Toàn bộ ghi chú là file `.md` tiêu chuẩn nằm ngay trong thư mục Workspace bạn chọn — không phụ thuộc đám mây, không khóa dữ liệu, mở được bằng bất kỳ trình soạn thảo nào.
 - **Nhanh & Nhẹ**: Nhân xử lý viết bằng **Rust + SQLite (FTS5)** cho tìm kiếm tiếng Việt không dấu tức thì, đóng gói gọn nhẹ bằng **Tauri v2**.
@@ -77,7 +77,7 @@
 
 ## Tải về & Trải nghiệm (Bản thử nghiệm 0.1a)
 
-Tải trực tiếp bộ cài đặt phù hợp với hệ điều hành của bạn tại trang **[GitHub Releases — NiNote 0.1a](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a)**:
+Tải trực tiếp bộ cài đặt phù hợp với hệ điều hành của bạn tại trang **[GitHub Releases — NiNote 0.1a (tên cũ)](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a)**:
 
 | Hệ điều hành | Định dạng cài đặt | Ghi chú |
 | --- | --- | --- |
@@ -89,18 +89,18 @@ Tải trực tiếp bộ cài đặt phù hợp với hệ điều hành của b
 
 ---
 
-## Ủng hộ phát triển NiNote
+## Ủng hộ phát triển DeckNote
 
-**NiNote** được xây dựng với mong muốn mang lại một công cụ ghi chú nhẹ, đẹp, riêng tư và hoàn toàn thuộc quyền sở hữu của người dùng.
+**DeckNote** được xây dựng với mong muốn mang lại một công cụ ghi chú nhẹ, đẹp, riêng tư và hoàn toàn thuộc quyền sở hữu của người dùng.
 
-Nếu NiNote giúp công việc hàng ngày của bạn gọn gàng và hiệu quả hơn, bạn có thể **mời mình một ly cà phê** qua mã QR bên dưới. Mọi sự ủng hộ đều là động lực trực tiếp giúp mình duy trì thời gian phát triển các tính năng mới, tối ưu hiệu năng và phát hành các bản cài đặt ổn định hơn cho macOS, Windows và Linux.
+Nếu DeckNote giúp công việc hàng ngày của bạn gọn gàng và hiệu quả hơn, bạn có thể **mời mình một ly cà phê** qua mã QR bên dưới. Mọi sự ủng hộ đều là động lực trực tiếp giúp mình duy trì thời gian phát triển các tính năng mới, tối ưu hiệu năng và phát hành các bản cài đặt ổn định hơn cho macOS, Windows và Linux.
 
 <p align="center">
-  <img src="public/support-qr.jpg" alt="VietQR MB Bank ủng hộ phát triển NiNote" width="260" />
+  <img src="public/support-qr.jpg" alt="VietQR MB Bank ủng hộ phát triển DeckNote" width="260" />
 </p>
 
 <p align="center">
-  <em>Quét mã VietQR (MB Bank) để mời mình một ly cà phê ☕ — Cảm ơn bạn rất nhiều vì đã đồng hành cùng NiNote!</em>
+  <em>Quét mã VietQR (MB Bank) để mời mình một ly cà phê ☕ — Cảm ơn bạn rất nhiều vì đã đồng hành cùng DeckNote!</em>
 </p>
 
 ---

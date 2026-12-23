@@ -19,7 +19,7 @@ const core: Record<string, string> = {
   'đến hạn ngày mai': 'due tomorrow',
   'sắp đến hạn': 'due soon',
   'Nhắc hạn': 'Reminders',
-  'Thông báo thử: NiNote sẽ nhắc hạn như thế này.': 'Test notification: this is how NiNote will remind you of deadlines.',
+  'Thông báo thử: DeckNote sẽ nhắc hạn như thế này.': 'Test notification: this is how DeckNote will remind you of deadlines.',
   '{n} ghi chú mới': '{n} new note|{n} new notes',
   '{n} ghi chú thay đổi': '{n} note changed|{n} notes changed',
   '{n} ghi chú đổi tên': '{n} note renamed|{n} notes renamed',

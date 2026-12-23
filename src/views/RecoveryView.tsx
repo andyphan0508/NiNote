@@ -59,7 +59,7 @@ export default function RecoveryView(_props: { route: Extract<Route, { name: 're
     <section aria-labelledby="rec-h" className="page">
       <PageHeader id="rec-h" title={t('Khôi phục')} />
       <p className="muted">
-        {t('Khi một note bị sửa ở hai nơi cùng lúc, NiNote cất bản còn lại vào đây thay vì ghi đè — không mất dữ liệu.')}
+        {t('Khi một note bị sửa ở hai nơi cùng lúc, DeckNote cất bản còn lại vào đây thay vì ghi đè — không mất dữ liệu.')}
       </p>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="card">

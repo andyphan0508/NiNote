@@ -11,10 +11,10 @@ const SIDES = [
   ['other', tk('Khác')],
 ] as const;
 
-/** Prompt for Claude Code / Codex: the task, then the files NiNote found. */
+/** Prompt for Claude Code / Codex: the task, then the files DeckNote found. */
 export function agentPrompt(task: string, repo: string, hits: CodeHit[]): string {
   const files = hits.slice(0, 15).map((h) => `- ${h.path}${h.line ? `:${h.line}` : ''}`).join('\n');
-  return t('Nhiệm vụ (từ ghi chú NiNote):\n{task}\n\nThư mục code: {repo}\nCác file có thể liên quan:\n{files}\n\nHãy đọc các file trên, tìm nguyên nhân và đề xuất bản sửa.', {
+  return t('Nhiệm vụ (từ ghi chú DeckNote):\n{task}\n\nThư mục code: {repo}\nCác file có thể liên quan:\n{files}\n\nHãy đọc các file trên, tìm nguyên nhân và đề xuất bản sửa.', {
     task: task.trim().slice(0, 2000),
     repo,
     files: files || '-',
@@ -57,7 +57,7 @@ export default function DocCode({ repo, task, onRepo }: { repo: string | null; t
       </div>
       {!repo ? (
         <div className="doc-code-empty">
-          <p>{t('Gắn thư mục code của dự án để NiNote gợi ý các file FE / BE liên quan đến ghi chú này.')}</p>
+          <p>{t('Gắn thư mục code của dự án để DeckNote gợi ý các file FE / BE liên quan đến ghi chú này.')}</p>
           <button type="button" className="btn-primary" onClick={() => void link()}>
             <Icon name="folder" size={14} />
             {t('Gắn thư mục code')}
