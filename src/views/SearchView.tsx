@@ -6,7 +6,7 @@ import { Empty, Icon, PageHeader } from '../ui';
 import { t } from '../lib/i18n';
 
 /** Split a snippet on \u0002..\u0003 into text/<mark> nodes (no innerHTML). */
-function Snippet({ text }: { text: string }) {
+export function Snippet({ text }: { text: string }) {
   const parts = text.split(/([\u0002\u0003])/);
   let on = false;
   const out: React.ReactNode[] = [];
@@ -16,6 +16,10 @@ function Snippet({ text }: { text: string }) {
     else if (p) out.push(on ? <mark key={i}>{p}</mark> : p);
   });
   return <>{out}</>;
+}
+
+export function openSearchHit(hit: SearchHit) {
+  navigate(hit.kind === 'doc' ? { name: 'doc', id: hit.id } : { name: 'tasks', taskId: hit.id });
 }
 
 const errMsg = (e: unknown) =>
@@ -86,7 +90,7 @@ export default function SearchView({ route }: { route: Extract<Route, { name: 's
                 <button
                   type="button"
                   className={`hit${h.kind === 'task' ? ' hit-task' : ''}`}
-                  onClick={() => navigate(h.kind === 'doc' ? { name: 'doc', id: h.id } : { name: 'tasks' })}
+                  onClick={() => openSearchHit(h)}
                 >
                   <span className="hit-icon"><Icon name={h.kind === 'doc' ? 'file' : 'tasks'} /></span>
                   <span className="hit-body">

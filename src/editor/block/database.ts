@@ -6,7 +6,7 @@ import { t } from '../../lib/i18n';
  * `folder` (relative to the note's own folder), columns their frontmatter properties. The editor only stores the
  * block; the host app renders it (`DatabaseEmbed`), so this package stays free of IPC / React.
  */
-export const VIEWS = ['table', 'board'] as const;
+export const VIEWS = ['table', 'board', 'list'] as const;
 export type DbView = (typeof VIEWS)[number];
 export interface DbAttrs { folder: string; view: DbView }
 export interface DbInstance { update(a: DbAttrs): void; destroy(): void }

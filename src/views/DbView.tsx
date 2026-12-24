@@ -58,6 +58,8 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
   const [rows, setRows] = useState<DocRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [filterKey, setFilterKey] = useState('');
+  const [filterValue, setFilterValue] = useState('');
   const [sort, setSort] = useState<Sort>(null);
   const [groupBy, setGroupBy] = useState<string>('');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
@@ -106,12 +108,22 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
     [cols],
   );
 
+  // a filtered column can disappear (last value removed): then there is no filter, not zero rows
+  const activeFilter = cols.some((c) => c.key === filterKey) ? filterKey : '';
+
   const shown = useMemo(() => {
     const f = fold(q).trim();
-    const list = f ? all.filter((r) => fold([r.meta.title, ...[...r.props.values()].flatMap((p) => [p.value, ...p.items])].join(' ')).includes(f)) : [...all];
+    const list = all.filter((r) => {
+      const searchMatch = !f || fold([r.meta.title, ...[...r.props.values()].flatMap((p) => [p.value, ...p.items])].join(' ')).includes(f);
+      const p = r.props.get(activeFilter);
+      const propertyMatch = !activeFilter || !filterValue.trim() || fold([p?.value ?? '', ...(p?.items ?? [])].join(' ')).includes(fold(filterValue.trim()));
+      return searchMatch && propertyMatch;
+    });
     if (sort) list.sort((a, b) => sort.dir * sortVal(a, sort.key).localeCompare(sortVal(b, sort.key), 'vi', { numeric: true }));
     return list;
-  }, [all, q, sort]);
+  }, [all, q, sort, activeFilter, filterValue]);
+
+  const emptyNote = rows && shown.length === 0 && <p className="db-empty">{all.length ? t('Không có hàng nào khớp bộ lọc.') : t('Chưa có hàng nào. Bấm "Mới" để thêm ghi chú đầu tiên.')}</p>;
 
   const setColType = (key: string, type: PropType) => {
     const next = { ...colTypes, [key]: type };
@@ -262,9 +274,9 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
         </button>
 
         <div className="db-views" role="tablist" aria-label={t('Kiểu xem')}>
-          {(['table', 'board'] as const).map((v) => (
+          {(['table', 'board', 'list'] as const).map((v) => (
             <button key={v} type="button" role="tab" aria-selected={attrs.view === v} onClick={() => set({ view: v })}>
-              {v === 'table' ? t('Bảng') : t('Board')}
+              {v === 'table' ? t('Bảng') : v === 'board' ? t('Board') : t('Danh sách')}
             </button>
           ))}
         </div>
@@ -284,6 +296,15 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
         )}
 
         <input className="db-filter" type="search" aria-label={t('Lọc database')} placeholder={t('Lọc…')} value={q} onChange={(e) => setQ(e.target.value)} />
+        {cols.length > 0 && (
+          <>
+            <select className="db-groupby" aria-label={t('Thuộc tính cần lọc')} value={activeFilter} onChange={(e) => { setFilterKey(e.target.value); setFilterValue(''); }}>
+              <option value="">{t('Tất cả thuộc tính')}</option>
+              {cols.map((c) => <option key={c.key} value={c.key}>{c.key}</option>)}
+            </select>
+            {activeFilter && <input className="db-filter" type="search" aria-label={t('Giá trị cần lọc')} placeholder={t('Giá trị…')} value={filterValue} onChange={(e) => setFilterValue(e.target.value)} />}
+          </>
+        )}
         <button type="button" className="btn-primary db-new" onClick={() => add()}>
           <Icon name="plus" size={14} />{t('Mới')}
         </button>
@@ -357,13 +378,9 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
               )}
             </table>
           )}
-          {rows && shown.length === 0 && (
-            <p className="db-empty">
-              {all.length ? t('Không có hàng nào khớp bộ lọc.') : t('Chưa có hàng nào. Bấm "Mới" để thêm ghi chú đầu tiên.')}
-            </p>
-          )}
+          {emptyNote}
         </div>
-      ) : (
+      ) : attrs.view === 'board' ? (
         <Board
           rows={shown}
           statusKey={boardKey}
@@ -373,6 +390,13 @@ export default function DbView({ attrs, set, notePath }: { attrs: DbAttrs; set: 
           onMove={(r, v) => setCell(r, boardKey, { type: boardType, value: v, items: [] })}
           onAdd={(v) => add([boardKey, { type: boardType, value: v, items: [] }])}
         />
+      ) : (
+        <div className="db-scroll">
+          <ul className="db-list">
+            {shown.map((r) => <li key={r.meta.id}>{title(r)}</li>)}
+          </ul>
+          {emptyNote}
+        </div>
       )}
 
       {peekId !== null && (

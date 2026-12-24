@@ -12,7 +12,7 @@ export interface DocRow { meta: DocMeta; head: string }
 export interface DocGraph { nodes: DocMeta[]; edges: [DocId, DocId][] }
 export interface ChangeSet { created: DocId[]; changed: DocId[]; removed: DocId[]; renamed: DocId[] }
 export type HitKind = 'doc' | 'task';
-export interface SearchHit { kind: HitKind; id: number; title: string; snippet: string } // snippet markers \u0002..\u0003
+export interface SearchHit { kind: HitKind; id: number; title: string; snippet: string; path?: string | null } // snippet markers \u0002..\u0003
 export type ProjectStatus = 'active' | 'archived';
 export interface Project { id: number; name: string; description: string; status: ProjectStatus; folder: string; createdAt: number; updatedAt: number }
 export interface ProjectUpdate { name: string; description: string; status: ProjectStatus }
@@ -41,7 +41,7 @@ export type ErrorCode =
 export type CmdError = { code: ErrorCode; message: string; diskHash: string | null };
 
 export type CommandName =
-  | 'workspace_create' | 'workspace_open' | 'workspace_close' | 'workspace_current' | 'workspace_recent'
+  | 'workspace_create' | 'workspace_open' | 'workspace_close' | 'workspace_current' | 'workspace_recent' | 'workspace_preview'
   | 'doc_list' | 'doc_read' | 'doc_create' | 'doc_save' | 'doc_rename' | 'doc_delete' | 'doc_reindex' | 'doc_recent' | 'doc_graph' | 'doc_backlinks' | 'doc_folder' | 'doc_heads' | 'asset_save'
   | 'search'
   | 'project_list' | 'project_create' | 'project_update' | 'project_delete'

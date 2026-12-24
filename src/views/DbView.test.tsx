@@ -1,6 +1,6 @@
-import { createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getState, setState } from '../lib/store';
+import { bumpDocs, getState, setState } from '../lib/store';
 import { mockCommands } from '../test/ipc';
 import DbView, { dbFolder } from './DbView';
 
@@ -31,6 +31,46 @@ beforeEach(() => {
 });
 
 describe('DbView', () => {
+  it('filters by a specific property and switches to a list view', async () => {
+    mock();
+    const set = vi.fn();
+    const view = render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={set} notePath={() => 'p/K.md'} />);
+    await screen.findByLabelText('Tên Gửi báo cáo');
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Trạng thái' } });
+    fireEvent.change(screen.getByLabelText('Giá trị cần lọc'), { target: { value: 'dang lam' } });
+    expect(screen.getByLabelText('Tên Gửi báo cáo')).toBeTruthy();
+    expect(screen.queryByLabelText('Tên Họp khách')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Danh sách' }));
+    expect(set).toHaveBeenCalledWith({ view: 'list' });
+    view.rerender(<DbView attrs={{ folder: 'Việc', view: 'list' }} set={set} notePath={() => 'p/K.md'} />);
+    expect(screen.getByLabelText('Tên Gửi báo cáo')).toBeTruthy();
+    expect(screen.queryByLabelText('Tên Họp khách')).toBeNull();
+  });
+
+  it('clears the typed value when the filtered column changes', async () => {
+    mock();
+    render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={vi.fn()} notePath={() => 'p/K.md'} />);
+    await screen.findByLabelText('Tên Gửi báo cáo');
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Trạng thái' } });
+    fireEvent.change(screen.getByLabelText('Giá trị cần lọc'), { target: { value: 'dang lam' } });
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Tags' } });
+    expect((screen.getByLabelText('Giá trị cần lọc') as HTMLInputElement).value).toBe('');
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+
+  it('drops the property filter when its column disappears', async () => {
+    mock();
+    const view = render(<DbView attrs={{ folder: 'Việc', view: 'table' }} set={vi.fn()} notePath={() => 'p/K.md'} />);
+    await screen.findByLabelText('Tên Gửi báo cáo');
+    fireEvent.change(screen.getByLabelText('Thuộc tính cần lọc'), { target: { value: 'Tags' } });
+    fireEvent.change(screen.getByLabelText('Giá trị cần lọc'), { target: { value: 'khach' } });
+    expect(document.querySelectorAll('tbody tr')).toHaveLength(1);
+    files[2] = '---\nTrạng thái: Chưa bắt đầu\n---\n';
+    act(() => bumpDocs());
+    await waitFor(() => expect(document.querySelectorAll('tbody tr')).toHaveLength(2));
+    view.unmount();
+  });
+
   it('folder is relative to the note, never escapes it', () => {
     expect(dbFolder('p/Kế hoạch.md', 'Việc')).toBe('p/Việc');
     expect(dbFolder('root.md', '../a/b:c')).toBe('a/b-c');

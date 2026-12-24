@@ -98,5 +98,9 @@ const d: Record<string, string> = {
   'Chuyển sang soạn Markdown thô': 'Switch to raw Markdown',
   'Không hỗ trợ khối: {reason}': 'Blocks not supported: {reason}',
   'Chuyển sang soạn thảo khối': 'Switch to the block editor',
+  'Tải ảnh này': 'Load this image',
+  'Tải ảnh này từ {host}': 'Load this image from {host}',
+  'Đang tải ảnh…': 'Loading image…',
+  'Không tải được ảnh.': 'Could not load the image.',
 };
 export default d;

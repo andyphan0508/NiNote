@@ -135,7 +135,7 @@ mod tests {
         assert!(sent.contains(r#""model":"qwen""#) && sent.contains(r#""stream":false"#));
     }
 
-    /// against a real local server: `NINOTE_AI_MODEL=qwen2.5:3b cargo test -p ninote --lib live -- --ignored --nocapture`
+    /// against a real local server: `NINOTE_AI_MODEL=qwen2.5:3b cargo test -p decknote --lib live -- --ignored --nocapture`
     /// (prompts as in src/lib/ai.ts)
     #[test]
     #[ignore]

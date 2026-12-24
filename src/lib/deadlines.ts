@@ -5,7 +5,7 @@ import { extractNoteSchedules, type ScheduleItem } from './schedule';
 import type { DocMeta, DocRow, Project, Task } from './types';
 
 /**
- * Open work with a deadline, from both sources: NiNote tasks (`dueDate`) and notes whose frontmatter has a deadline
+ * Open work with a deadline, from both sources: DeckNote tasks (`dueDate`) and notes whose frontmatter has a deadline
  * (`Hạn: 2026-12-31`, `Deadline:`, an end date or a `a..b` range). Notes marked done are left out.
  */
 export interface DueItem {

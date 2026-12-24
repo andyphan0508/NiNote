@@ -1,4 +1,4 @@
-name: Release NiNote
+name: Release DeckNote
 
 on:
   push:
@@ -66,11 +66,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.event.inputs.tag || github.ref_name }}
-          releaseName: 'NiNote 0.1a'
+          releaseName: 'DeckNote 0.1a'
           releaseBody: |
-            ## NiNote 0.1a (Alpha)
+            ## DeckNote 0.1a (Alpha)
 
-            Bản thử nghiệm đầu tiên của **NiNote** — ứng dụng ghi chú Markdown local-first kết hợp Database kiểu Notion và Lịch làm việc.
+            Bản thử nghiệm đầu tiên của **DeckNote** — ứng dụng ghi chú Markdown local-first kết hợp Database kiểu Notion và Lịch làm việc.
 
             ### Tải về theo hệ điều hành
             - **macOS**: tải file `.dmg`

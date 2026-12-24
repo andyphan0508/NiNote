@@ -712,6 +712,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "decknote"
+version = "0.1.0-a"
+dependencies = [
+ "ninote_core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "time",
+ "ureq",
+]
+
+[[package]]
 name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2306,22 +2322,6 @@ name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
-
-[[package]]
-name = "ninote"
-version = "0.1.0-a"
-dependencies = [
- "ninote_core",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "time",
- "ureq",
-]
 
 [[package]]
 name = "ninote_core"
