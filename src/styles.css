@@ -312,6 +312,15 @@ input:not([type=checkbox]):not([type=radio]), select, textarea {
   height: 32px; padding: 0 9px; min-width: 0;
   transition: border-color 140ms var(--ds-ease), box-shadow 140ms var(--ds-ease), background-color 140ms var(--ds-ease);
 }
+/* Draw our own dropdown box: WebKit's native one ignores the field styles. !important survives the
+   `background` / `padding` shorthands of the variants (hover, property pills, table cells, toolbar). */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none; appearance: none; cursor: pointer; text-overflow: ellipsis;
+  padding-right: 24px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238590a2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 7px center !important; background-size: 12px !important;
+}
+select:disabled { cursor: default; opacity: 0.55; }
 textarea { height: auto; min-height: 84px; padding: 8px 10px; resize: vertical; line-height: 1.5; }
 input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--ds-border-strong); background: var(--ds-surface-sunken); }
 input:focus, select:focus, textarea:focus {
