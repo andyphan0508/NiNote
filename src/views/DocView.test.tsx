@@ -188,7 +188,7 @@ describe('DocView location', () => {
       doc_rename: rename,
     });
     render(<DocView route={route} />);
-    await screen.findByText('A/c/n.md');
+    await screen.findByTitle('A/c/n.md');
     fireEvent.click(screen.getByRole('button', { name: /Thuộc tính/ }));
     const cat = (await screen.findByLabelText('Category')) as HTMLSelectElement;
     await waitFor(() => expect(cat.value).toBe('c'));

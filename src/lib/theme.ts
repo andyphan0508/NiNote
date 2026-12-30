@@ -6,7 +6,7 @@ import { tk } from './tk';
  * attributes, so CSS does the restyling and the first paint is already right.
  */
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type AccentId = 'blue' | 'indigo' | 'emerald' | 'rose' | 'amber' | 'slate';
+export type AccentId = 'teal' | 'blue' | 'indigo' | 'emerald' | 'rose' | 'amber' | 'slate';
 export type SidebarStyle = 'soft' | 'accent-focus' | 'accent-sidebar';
 export type Lang = 'vi' | 'en';
 export type UiStyle = 'default' | 'minimal' | 'dev';
@@ -22,6 +22,8 @@ export interface ThemeState {
   accent: AccentId;
   sidebarStyle: SidebarStyle;
   sidebarCollapsed: boolean;
+  /** width of the sidebar card in px, rail included */
+  sidebarWidth: number;
   lang: Lang;
   uiStyle: UiStyle;
   icons: boolean;
@@ -53,6 +55,7 @@ export interface ThemeState {
 }
 
 export const ACCENTS: { id: AccentId; label: string; swatch: string }[] = [
+  { id: 'teal', label: tk('Xanh mòng két'), swatch: '#0f766e' },
   { id: 'blue', label: tk('Xanh dương'), swatch: '#2563eb' },
   { id: 'indigo', label: tk('Tím Indigo'), swatch: '#4f46e5' },
   { id: 'emerald', label: tk('Ngọc lục bảo'), swatch: '#059669' },
@@ -60,6 +63,8 @@ export const ACCENTS: { id: AccentId; label: string; swatch: string }[] = [
   { id: 'amber', label: tk('Cam hổ phách'), swatch: '#d97706' },
   { id: 'slate', label: tk('Xám chì'), swatch: '#334155' },
 ];
+
+export const SIDEBAR_WIDTH = { min: 240, max: 420, initial: 288, clamp: (px: number) => Math.round(Math.min(420, Math.max(240, px))) };
 
 export const SIDEBAR_STYLES: { id: SidebarStyle; label: string; desc: string }[] = [
   { id: 'soft', label: tk('Tối giản'), desc: tk('Sidebar trung tính, mục chọn nổi nhẹ') },
@@ -70,8 +75,9 @@ export const SIDEBAR_STYLES: { id: SidebarStyle; label: string; desc: string }[]
 export const DEFAULTS: ThemeState = {
   mode: 'system',
   accent: 'blue',
-  sidebarStyle: 'accent-focus',
+  sidebarStyle: 'soft',
   sidebarCollapsed: false,
+  sidebarWidth: SIDEBAR_WIDTH.initial,
   // follow the system on first run; a saved choice wins (parseSettings)
   lang: globalThis.navigator?.language?.startsWith('vi') ? 'vi' : 'en',
   uiStyle: 'default',
@@ -127,6 +133,7 @@ export function parseSettings(raw: string | null | undefined): ThemeState {
     const ok = CHOICES[k] ? (CHOICES[k] as readonly unknown[]).includes(v) : typeof v === typeof DEFAULTS[k];
     if (ok) out[k] = v;
   }
+  out.sidebarWidth = SIDEBAR_WIDTH.clamp(out.sidebarWidth as number);
   return out as unknown as ThemeState;
 }
 

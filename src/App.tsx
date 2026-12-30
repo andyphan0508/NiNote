@@ -15,7 +15,7 @@ import DashboardView from './views/DashboardView';
 import Notices from './views/Notices';
 import QuickOpen from './views/QuickOpen';
 import Sidebar, { createDatabaseNote, createUntitled } from './views/Sidebar';
-import { quickOpenShortcut, SHORTCUTS } from './views/shortcuts';
+import { keys, quickOpenShortcut, SHORTCUTS } from './views/shortcuts';
 
 async function boot() {
   try {
@@ -67,8 +67,8 @@ export function CreateMenu() {
       </button>
       {open && (
         <div role="menu" aria-label={t('Tạo mới')} className="theme-popup create-menu">
-          <button role="menuitem" type="button" onClick={pick(newNoteHere)}><Icon name="file" />{t('Ghi chú mới')}<kbd>⌘N</kbd></button>
-          <button role="menuitem" type="button" onClick={pick(newDatabaseHere)}><Icon name="project" />{t('Bảng database')}<kbd>⇧⌘N</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(newNoteHere)}><Icon name="file" />{t('Ghi chú mới')}<kbd>{keys('⌘N')}</kbd></button>
+          <button role="menuitem" type="button" onClick={pick(newDatabaseHere)}><Icon name="project" />{t('Bảng database')}<kbd>{keys('⇧⌘N')}</kbd></button>
           <button role="menuitem" type="button" onClick={pick(() => navigate({ name: 'calendar' }))}><Icon name="calendar" />{t('Đặt lịch / deadline')}</button>
           <div className="create-keys" aria-label={t('Phím tắt')}>
             {SHORTCUTS.map(([k, l]) => <div key={k}><kbd>{k}</kbd><span>{t(l)}</span></div>)}
@@ -175,7 +175,7 @@ function ThemeSwitcher() {
             </div>
           </div>
           <button type="button" className="btn-subtle theme-more" onClick={() => { setOpen(false); navigate({ name: 'settings' }); }}>
-            <Icon name="sliders" />{t('Tất cả cài đặt…')}<kbd>⌘,</kbd>
+            <Icon name="sliders" />{t('Tất cả cài đặt…')}<kbd>{keys('⌘,')}</kbd>
           </button>
         </div>
       )}
@@ -200,7 +200,7 @@ export default function App() {
       if (e.defaultPrevented || e.isComposing || !(e.metaKey || e.ctrlKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       const ws = !!getState().workspace;
-      if (ws && k === 'k' && !e.shiftKey) {
+      if (ws && (k === 'k' || k === 'p') && !e.shiftKey) {
         e.preventDefault();
         if (!e.repeat) setQuickOpen((open) => !open);
         return;
@@ -276,7 +276,7 @@ export default function App() {
   const View = views[route.name] as React.ComponentType<{ route: typeof route }>;
   const viewKey = route.name === 'doc' ? `doc-${route.id}` : route.name === 'tasks' ? `tasks-${route.taskId ?? ''}` : route.name;
   return (
-    <div key={theme.lang} className={`shell${theme.sidebarCollapsed ? ' is-collapsed' : ''}`}>
+    <div key={theme.lang} className={`shell${theme.sidebarCollapsed ? ' is-collapsed' : ''}`} style={{ '--sidebar-w': `${theme.sidebarWidth}px` } as React.CSSProperties}>
       <header className="topbar">
         <div className="brand">
           <button

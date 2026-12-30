@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { getTheme, setTheme, SIDEBAR_WIDTH, useTheme } from '../lib/theme';
+import { fileTitle } from '../lib/titles';
+import { relHref } from '../editor';
+import ContextMenu, { type MenuState } from './ContextMenu';
 import { encFolder } from '../editor/block/database';
 import { api, isCmdError } from '../lib/ipc';
 import { syncDocProject } from '../lib/projectMap';
@@ -6,7 +10,7 @@ import { bumpDocs, flushAll, navigate, setState, useAppState } from '../lib/stor
 import type { Route } from '../lib/store';
 import type { DocMeta, Project, WorkspaceInfo } from '../lib/types';
 import { Icon, type IconName } from '../ui';
-import { pins, usePins } from '../lib/pins';
+import { isFavorite, pins, toggleFavorite, usePins } from '../lib/pins';
 import { errText, t, tk } from '../lib/i18n';
 import { quickOpenShortcut } from './shortcuts';
 
@@ -40,6 +44,14 @@ function loadCollapsed(): Record<string, boolean> {
 }
 
 const base = (p: string) => p.split('/').pop() ?? p;
+const closedKey = (root: string) => `ninote.tree.closed:${root}`;
+function loadClosed(root: string): Set<string> {
+  try {
+    return new Set(JSON.parse(globalThis.localStorage?.getItem(closedKey(root)) ?? '[]') as string[]);
+  } catch {
+    return new Set();
+  }
+}
 const NAV: [string, IconName, Route][] = [
   [tk('Trang chủ'), 'home', { name: 'dashboard' }],
   [tk('Lịch làm việc'), 'calendar', { name: 'calendar' }],
@@ -75,10 +87,10 @@ export async function createUntitled(dir = '', workspace?: WorkspaceInfo) {
   if (workspace) setState({ workspace, route });
   else navigate(route);
 }
-/** Create "Không tiêu đề[ N].md" in `dir` with the first free name. */
-export async function newNote(dir = '', content = '') {
+/** Create "<stem>[ N].md" (untitled by default) in `dir` with the first free name: never overwrites. */
+export async function newNote(dir = '', content = '', stem = t('Không tiêu đề')) {
   for (let i = 1; ; i++) {
-    const path = (dir ? `${dir}/` : '') + (i === 1 ? `${t('Không tiêu đề')}.md` : `${t('Không tiêu đề')} ${i}.md`);
+    const path = (dir ? `${dir}/` : '') + (i === 1 ? `${stem}.md` : `${stem} ${i}.md`);
     try {
       const meta = await api.docCreate(path, content);
       bumpDocs();
@@ -107,6 +119,11 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
   const [naming, setNaming] = useState<{ parent: string; rename?: string; value: string } | null>(null);
   const [deletingDir, setDeletingDir] = useState<string | null>(null);
   const noticeTimer = useRef<number | null>(null);
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const [undo, setUndo] = useState<{ path: string; content: string } | null>(null);
+  const [closed, setClosed] = useState(() => loadClosed(workspace?.root ?? ''));
+  const picker = useRef<HTMLInputElement>(null);
+  const { sidebarWidth } = useTheme();
 
   useEffect(() => {
     api.docList().then(setDocs, (e) => setError(errText(e)));
@@ -123,6 +140,22 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
     if (noticeTimer.current) clearTimeout(noticeTimer.current);
     noticeTimer.current = window.setTimeout(() => setNotice(null), 3200);
   };
+
+  useEffect(() => setClosed(loadClosed(workspace?.root ?? '')), [workspace?.root]);
+
+  const setFolderOpen = (path: string, open: boolean) =>
+    setClosed((prev) => {
+      if (prev.has(path) !== open) return prev;
+      const next = new Set(prev);
+      if (open) next.delete(path);
+      else next.add(path);
+      try {
+        globalThis.localStorage?.setItem(closedKey(workspace?.root ?? ''), JSON.stringify([...next]));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
 
   const toggleSection = (key: string) => {
     setCollapsed((prev) => {
@@ -155,11 +188,111 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
 
   const remove = (id: number) =>
     guard(async () => {
+      const path = docs.find((d) => d.id === id)?.path;
+      // keep the text so the delete can be undone; the file itself also stays in .ninote/trash
+      let content: string | null = null;
+      try {
+        await flushAll();
+        content = (await api.docRead(id)).content;
+      } catch {
+        // unreadable: delete without offering undo
+      }
       await api.docDelete(id);
       setDeleting(null);
+      setUndo(path && content !== null ? { path, content } : null);
       bumpDocs();
       if (route.name === 'doc' && route.id === id) navigate({ name: 'welcome' });
     });
+
+  const restore = () =>
+    guard(async () => {
+      if (!undo) return;
+      const meta = await api.docCreate(undo.path, undo.content);
+      setUndo(null);
+      bumpDocs();
+      navigate({ name: 'doc', id: meta.id });
+    });
+
+  const duplicate = (d: DocMeta) =>
+    guard(async () => {
+      await flushAll();
+      const { content } = await api.docRead(d.id);
+      const dir = d.path.includes('/') ? d.path.slice(0, d.path.lastIndexOf('/')) : '';
+      const meta = await newNote(dir, content, `${base(d.path).replace(/\.md$/i, '')} ${t('(bản sao)')}`);
+      navigate({ name: 'doc', id: meta.id });
+    });
+
+  const copyLink = (d: DocMeta) =>
+    guard(async () => {
+      const current = route.name === 'doc' ? docs.find((x) => x.id === route.id)?.path : undefined;
+      await navigator.clipboard.writeText(`[${d.title}](${relHref(current ?? '', d.path)})`);
+      flashNotice(t('Đã chép liên kết'));
+    });
+
+  const importFiles = (files: File[]) =>
+    guard(async () => {
+      const failed: string[] = [];
+      let done = 0;
+      for (const f of files) {
+        try {
+          const content = new TextDecoder('utf-8', { fatal: true }).decode(await f.arrayBuffer());
+          await newNote('', content, fileTitle(f.name.replace(/\.(md|markdown)$/i, '')) || t('Không tiêu đề'));
+          done++;
+        } catch {
+          failed.push(f.name);
+        }
+      }
+      if (done) flashNotice(t('Đã nhập {n} ghi chú', { n: done }));
+      if (failed.length) setError(t('Không nhập được: {names}', { names: failed.join(', ') }));
+    });
+
+  const docMenu = (d: DocMeta, x: number, y: number) => {
+    const name = base(d.path);
+    const dir = d.path.includes('/') ? d.path.slice(0, d.path.lastIndexOf('/')) : '';
+    const targets = [...new Set(['', ...folders, ...docs.map((o) => o.path.split('/').slice(0, -1).join('/'))])].filter((f) => f !== dir).sort();
+    setMenu({
+      x, y, label: name,
+      items: [
+        { label: t('Note mới'), icon: 'plus', run: () => void guard(() => createUntitled(dir)) },
+        { label: isFavorite(d.id) ? t('Bỏ khỏi Yêu thích') : t('Thêm vào Yêu thích'), icon: 'star', run: () => toggleFavorite(d.id) },
+        { label: t('Đổi tên'), icon: 'edit', run: () => setRenaming({ id: d.id, path: d.path }) },
+        { label: t('Nhân bản'), icon: 'file', run: () => void duplicate(d) },
+        ...(targets.length
+          ? [{
+              label: t('Chuyển đến…'), icon: 'folder' as const,
+              run: () => setMenu({ x, y, label: t('Chuyển đến…'), items: targets.map((f) => ({ label: f || t('Gốc sổ ghi chú'), icon: 'folder' as const, run: () => void moveDoc(d.id, f) })) }),
+            }]
+          : []),
+        { label: t('Chép liên kết'), icon: 'link', run: () => void copyLink(d) },
+        { label: t('Xoá'), icon: 'trash', danger: true, run: () => setDeleting(d.id) },
+      ],
+    });
+  };
+
+  const addMenu = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setMenu({
+      x: r.left, y: r.bottom + 4, label: t('Thêm vào thư mục'),
+      items: [
+        { label: t('Dự án mới'), icon: 'project', run: () => { if (collapsed.pages) toggleSection('pages'); setNaming({ parent: '', value: '' }); } },
+        { label: t('Bảng database'), icon: 'collection', run: () => void guard(() => createDatabaseNote().then(() => {})) },
+        { label: t('Nhập file .md'), icon: 'open', run: () => picker.current?.click() },
+      ],
+    });
+  };
+
+  const startResize = (e: React.PointerEvent<HTMLElement>) => {
+    e.preventDefault();
+    const from = e.clientX;
+    const width = getTheme().sidebarWidth;
+    const move = (ev: PointerEvent) => setTheme({ sidebarWidth: SIDEBAR_WIDTH.clamp(width + ev.clientX - from) });
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
 
   const submitName = () =>
     guard(async () => {
@@ -252,7 +385,15 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
         onDragStart={(e) => e.dataTransfer.setData(DRAG, String(d.id))}
         onDragEnd={() => setDropOver(null)}
       >
-        <div className={`tree-row${current ? ' is-current' : ''}`}>
+        <div className={`tree-row${current ? ' is-current' : ''}`} 
+          onContextMenu={(e) => { e.preventDefault(); docMenu(d, e.clientX, e.clientY); }}
+          onKeyDown={(e) => {
+            if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
+            e.preventDefault();
+            const r = e.currentTarget.getBoundingClientRect();
+            docMenu(d, r.left + 24, r.bottom);
+          }}
+        >
           <button
             className="tree-link" title={d.title} aria-current={current ? 'page' : undefined}
             onClick={() => navigate({ name: 'doc', id: d.id })}
@@ -307,7 +448,10 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
     if (naming?.rename === n.path) return <li key={`d:${n.path}`}>{nameForm(t('Tên thư mục mới'))}</li>;
     return (
       <li key={`d:${n.path}`}>
-        <details open className={isOver ? 'is-drop-over' : undefined} {...dropOn(n.path)}>
+        <details
+          data-path={n.path} open={!closed.has(n.path)} onToggle={(e) => setFolderOpen(n.path, e.currentTarget.open)}
+          className={isOver ? 'is-drop-over' : undefined} {...dropOn(n.path)}
+        >
           <summary title={project ? t('Dự án {name} (kéo ghi chú vào để tự động gán dự án)', { name: label }) : n.path}>
             <span className="chev"><Icon name="chevron" size={12} /></span>
             <Icon name={project ? 'project' : 'folder'} />
@@ -357,6 +501,7 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
 
   usePins();
   const byId = new Map(docs.map((d) => [d.id, d]));
+  const favorites = pins('fav');
   const quick = (key: string, label: string, ids: number[]) => {
     const list = ids.flatMap((id) => byId.get(id) ?? []);
     const isClosed = !!collapsed[key];
@@ -374,6 +519,7 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
         {!isClosed && list.map((d) => (
           <button
             key={d.id} className="nav-item nav-doc" title={d.path} aria-current={route.name === 'doc' && route.id === d.id ? 'page' : undefined}
+            onContextMenu={(e) => { e.preventDefault(); docMenu(d, e.clientX, e.clientY); }}
             onClick={() => navigate({ name: 'doc', id: d.id })}
           >
             {d.icon ? <span className="tree-emoji" aria-hidden>{d.icon}</span> : <Icon name="file" />}
@@ -387,10 +533,28 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
   const isCur = (r: Route) => route.name === r.name || (r.name === 'dashboard' && route.name === 'welcome');
   const initial = (workspace?.name ?? '?').trim().charAt(0).toUpperCase() || '?';
   const pagesClosed = !!collapsed.pages;
-  const organizeClosed = !!collapsed.organize;
+
+  const railButton = (label: string, icon: IconName, r: Route, extra?: React.ReactNode) => (
+    <button key={r.name} type="button" className="nav-item rail-item" aria-label={label} title={label} aria-current={isCur(r) ? 'page' : undefined} onClick={() => navigate(r)}>
+      <Icon name={icon} size={18} />
+      {extra}
+    </button>
+  );
 
   return (
-    <nav className="sidebar" aria-label={t('Thanh bên')} inert={hidden}>
+    <nav className="sidebar" aria-label={t('Thanh bên')}>
+      <div className="rail nav-section">
+        {NAV.map(([label, icon, r]) => railButton(t(label), icon, r))}
+        <span className="rail-spacer" />
+        {railButton(t('Sao lưu'), 'backup', { name: 'backups' })}
+        {railButton(t('Khôi phục bản nháp'), 'recovery', { name: 'recovery' }, recoveryCount > 0 && <span className="badge badge-important" aria-label={t('{n} bản cần khôi phục', { n: recoveryCount })}>{recoveryCount}</span>)}
+        <button type="button" className="nav-item rail-item" aria-label={t('Đổi sổ ghi chú')} title={t('Đổi sổ ghi chú')} onClick={() => void switchWorkspace()}>
+          <Icon name="swap" size={18} />
+        </button>
+        {railButton(t('Cài đặt'), 'sliders', { name: 'settings' })}
+      </div>
+
+      <div className="explorer" inert={hidden}>
       <div className="sidebar-scroll">
         <div className="space-header">
           <span className="space-avatar" aria-hidden>{initial}</span>
@@ -411,10 +575,17 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
           )}
         </div>
         {notice && <p role="status" className="sidebar-notice">{notice}</p>}
+        {undo && (
+          <div className="sidebar-undo">
+            <span>{t('Đã xoá {name}', { name: base(undo.path) })}</span>
+            <button type="button" className="btn-link" onClick={() => void restore()}>{t('Hoàn tác')}</button>
+            <button type="button" className="icon-btn" aria-label={t('Đóng')} onClick={() => setUndo(null)}><Icon name="close" size={12} /></button>
+          </div>
+        )}
         {error && <p role="alert" className="error">{error}</p>}
 
-        {quick('fav', t('Yêu thích'), pins('fav'))}
-        {quick('recent', t('Gần đây'), pins('recent'))}
+        {quick('fav', t('Yêu thích'), favorites)}
+        {quick('recent', t('Gần đây'), pins('recent').filter((id) => !favorites.includes(id)))}
 
         <div className="nav-section">
           <div
@@ -431,57 +602,41 @@ export default function Sidebar({ onQuickOpen, hidden }: { onQuickOpen?: () => v
               <span>{t('Thư mục')}</span>
               <span className="nav-chev"><Icon name="chevron" size={12} /></span>
             </button>
+            <button type="button" className="icon-btn" aria-label={t('Thêm vào thư mục')} title={t('Thêm vào thư mục')} aria-haspopup="menu" onClick={addMenu}>
+              <Icon name="plus" size={14} />
+            </button>
           </div>
           {!pagesClosed && (
             <>
+              {naming && !naming.rename && naming.parent === '' && nameForm(t('Tên dự án'))}
               {docs.length === 0 && folders.length === 0
                 ? <p className="sidebar-empty">{t('Chưa có ghi chú.')}</p>
                 : renderNode(buildTree(docs, folders))}
             </>
           )}
         </div>
-        <div className="nav-section">
-          <button type="button" className={`nav-heading nav-heading-btn${organizeClosed ? ' is-collapsed' : ''}`} aria-expanded={!organizeClosed} onClick={() => toggleSection('organize')}>
-            <span>{t('Tổ chức')}</span><span className="nav-chev"><Icon name="chevron" size={12} /></span>
-          </button>
-          {!organizeClosed && (
-            <>
-              {NAV.map(([label, icon, r]) => (
-                <button key={r.name} className="nav-item" aria-current={isCur(r) ? 'page' : undefined} onClick={() => navigate(r)}>
-                  <Icon name={icon} />{t(label)}
-                </button>
-              ))}
-              <button className="nav-item" onClick={() => void guard(() => createDatabaseNote().then(() => {}))}>
-                <Icon name="collection" />{t('Bảng database')}
-              </button>
-              <button className="nav-item" onClick={() => setNaming({ parent: '', value: '' })}>
-                <Icon name="project" />{t('Dự án mới')}
-              </button>
-              {naming && !naming.rename && naming.parent === '' && nameForm(t('Tên dự án'))}
-            </>
-          )}
-        </div>
+      </div>
       </div>
 
-      <div className="sidebar-footer nav-section">
-        <button className="nav-item" aria-current={isCur({ name: 'backups' }) ? 'page' : undefined} onClick={() => navigate({ name: 'backups' })}>
-          <Icon name="backup" />
-          {t('Sao lưu')}
-        </button>
-        <button className="nav-item" aria-current={isCur({ name: 'recovery' }) ? 'page' : undefined} onClick={() => navigate({ name: 'recovery' })}>
-          <Icon name="recovery" />
-          {t('Khôi phục bản nháp')}
-          {recoveryCount > 0 && <span className="badge badge-important" aria-label={t('{n} bản cần khôi phục', { n: recoveryCount })}>{recoveryCount}</span>}
-        </button>
-        <button className="nav-item" onClick={() => void switchWorkspace()}>
-          <Icon name="swap" />
-          {t('Đổi sổ ghi chú')}
-        </button>
-        <button className="nav-item" aria-current={isCur({ name: 'settings' }) ? 'page' : undefined} onClick={() => navigate({ name: 'settings' })}>
-          <Icon name="sliders" />
-          {t('Cài đặt')}
-        </button>
-      </div>
+      {!hidden && (
+        <div
+          className="sidebar-resize" role="separator" aria-orientation="vertical" aria-label={t('Độ rộng thanh bên')} tabIndex={0}
+          aria-valuenow={sidebarWidth} aria-valuemin={SIDEBAR_WIDTH.min} aria-valuemax={SIDEBAR_WIDTH.max}
+          onPointerDown={startResize}
+          onDoubleClick={() => setTheme({ sidebarWidth: SIDEBAR_WIDTH.initial })}
+          onKeyDown={(e) => {
+            const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+            if (!step) return;
+            e.preventDefault();
+            setTheme({ sidebarWidth: SIDEBAR_WIDTH.clamp(sidebarWidth + step) });
+          }}
+        />
+      )}
+      <input
+        ref={picker} type="file" accept=".md,.markdown" multiple hidden aria-label={t('Nhập file .md')}
+        onChange={(e) => { void importFiles([...(e.target.files ?? [])]); e.target.value = ''; }}
+      />
+      {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
     </nav>
   );
 }

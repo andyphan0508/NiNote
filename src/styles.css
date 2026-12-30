@@ -13,8 +13,8 @@
   --ds-link: #2563eb;
   --ds-link-pressed: #1d4ed8;
 
-  --ds-surface: #ffffff;
-  --ds-surface-sunken: #f5f6f8;
+  --ds-surface: #fefdfb;
+  --ds-surface-sunken: #f7f6f3;
   --ds-surface-raised: #ffffff;
   --ds-surface-overlay: #ffffff;
   --ds-surface-glass: rgba(255, 255, 255, 0.86);
@@ -52,7 +52,7 @@
   --ds-shadow-raised: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.06);
   --ds-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.08);
   --ds-shadow-overlay: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.08);
-  --app-bg: #f3f4f7;
+  --app-bg: #f1efea;
 
   --ds-font: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --ds-font-code: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -61,7 +61,8 @@
   --ds-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --topbar-h: 46px;
-  --sidebar-w: 248px;
+  --sidebar-w: 288px;
+  --rail-w: 52px;
 
   font-family: var(--ds-font);
   font-size: 14px;
@@ -178,6 +179,14 @@
 }
 
 /* Accent presets */
+:root[data-accent='teal'] {
+  --ds-bg-brand-bold: #0f766e; --ds-bg-brand-bold-hovered: #115e59; --ds-bg-brand-bold-pressed: #134e4a;
+  --ds-link: #0f766e; --ds-link-pressed: #115e59; --ds-border-focused: #14b8a6;
+  --ds-focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.22);
+  --ds-bg-selected: #e6f5f2; --ds-bg-selected-hovered: #ccebe6; --ds-text-selected: #115e59;
+  --sidebar-accent-start: #0f766e; --sidebar-accent-end: #134e4a;
+}
+:root[data-theme-mode='dark'][data-accent='teal'] { --ds-bg-selected: rgba(20, 184, 166, 0.2); --ds-text-selected: #5eead4; --ds-link: #2dd4bf; }
 :root[data-accent='indigo'] {
   --ds-bg-brand-bold: #4f46e5; --ds-bg-brand-bold-hovered: #4338ca; --ds-bg-brand-bold-pressed: #3730a3;
   --ds-link: #4f46e5; --ds-link-pressed: #4338ca; --ds-border-focused: #6366f1;
@@ -387,9 +396,8 @@ p[role=status]:not(:empty) {
   grid-template-areas: "top top" "side main";
   column-gap: 8px; padding: 0 8px 8px 8px;
   background: var(--app-bg);
-  transition: grid-template-columns 200ms var(--ds-ease), column-gap 200ms var(--ds-ease);
 }
-.shell.is-collapsed { grid-template-columns: 0px 1fr; column-gap: 0px; }
+.shell.is-collapsed { grid-template-columns: var(--rail-w) 1fr; }
 .topbar {
   grid-area: top; display: flex; align-items: center; gap: 10px; padding: 0 4px;
   background: transparent;
@@ -424,14 +432,38 @@ button.topbar-icon-btn.is-open { background: var(--ds-bg-selected); color: var(-
 
 /* detached floating sidebar card */
 .sidebar {
-  grid-area: side; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
+  grid-area: side; display: flex; position: relative; min-height: 0; min-width: 0; overflow: hidden;
   background: var(--ds-surface);
   border: 1px solid var(--ds-border-strong);
   border-radius: 13px;
   box-shadow: var(--ds-shadow-raised);
   transition: opacity 180ms var(--ds-ease), transform 200ms var(--ds-ease), background 220ms var(--ds-ease), border-color 200ms var(--ds-ease);
 }
-.shell.is-collapsed .sidebar { opacity: 0; pointer-events: none; border-width: 0; transform: translateX(-8px); }
+.shell.is-collapsed .explorer, .shell.is-collapsed .sidebar-resize { display: none; }
+.rail { width: calc(var(--rail-w) - 2px); flex: none; align-items: center; gap: 4px; padding: 10px 0; border-right: 1px solid var(--ds-border); }
+.shell.is-collapsed .rail { border-right: 0; }
+.sidebar button.rail-item { position: relative; width: 36px; height: 36px; padding: 0; justify-content: center; flex: none; }
+.rail-item .badge { position: absolute; top: -2px; right: -4px; margin: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
+.rail-spacer { flex: 1; }
+.explorer { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sidebar-resize { position: absolute; top: 0; bottom: 0; right: 0; width: 5px; cursor: col-resize; touch-action: none; }
+.sidebar-resize:hover, .sidebar-resize:focus-visible { background: var(--ds-border-focused); outline: none; opacity: 0.45; }
+.nav-heading-wrap { display: flex; align-items: center; gap: 2px; }
+.nav-heading-wrap > .nav-heading-btn { flex: 1; }
+.nav-heading-wrap > .icon-btn { width: 24px; height: 24px; }
+.sidebar-undo { display: flex; align-items: center; gap: 8px; margin: 0 2px; padding: 4px 6px 4px 9px; border-radius: 8px; background: var(--ds-bg-neutral); font-size: 12px; }
+.sidebar-undo span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-undo .icon-btn { width: 22px; height: 22px; }
+.ctx-menu {
+  position: fixed; z-index: 60; min-width: 200px; max-width: 320px; max-height: min(420px, 80vh); overflow: auto; padding: 5px;
+  display: flex; flex-direction: column; gap: 1px; border-radius: 10px;
+  background: var(--ds-surface-overlay); box-shadow: var(--ds-shadow-overlay); animation: popIn 120ms var(--ds-ease);
+}
+.ctx-menu button { flex: none; justify-content: flex-start; gap: 9px; background: transparent; color: var(--ds-text); font-weight: 450; }
+.ctx-menu button:hover, .ctx-menu button:focus-visible { background: var(--ds-bg-subtle-hovered); outline: none; }
+.ctx-menu button.is-danger { color: var(--ds-text-danger); }
+/* the open note is highlighted strongly only in the tree; its shortcuts stay quiet */
+.sidebar .sidebar-scroll button.nav-doc[aria-current=page] { background: var(--ds-bg-neutral); color: var(--ds-text); box-shadow: none; }
 .sidebar-scroll { flex: 1; overflow: auto; padding: 10px 8px 12px; display: flex; flex-direction: column; gap: 12px; }
 .space-header { display: flex; align-items: center; gap: 9px; padding: 4px 8px; }
 .space-avatar {
@@ -757,9 +789,6 @@ button.row-title:hover { background: transparent; color: var(--ds-link); text-de
   border-bottom: 1px solid var(--ds-border);
 }
 .doc-topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-.doc-topbar-path {
-  font-size: 12px; color: var(--ds-text-subtlest); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
 .doc-topbar-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 
 .doc-tool-wrap { position: relative; }
@@ -915,7 +944,6 @@ button.doc-prop-chip.s-2 { background: var(--ds-bg-success); color: var(--ds-tex
   :root { --sidebar-w: 200px; }
   .brand { min-width: 0; }
   .brand-name { display: none; }
-  .doc-topbar-path { display: none; }
 }
 
 details.card > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
@@ -1569,3 +1597,25 @@ input.switch:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 .doc-ai .badge { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .db-list { list-style: none; margin: 0; padding: 4px 8px; }
 .db-list > li { padding: 7px 4px; border-bottom: 1px solid var(--ds-border); }
+
+/* ---------- breadcrumbs + outline inspector ---------- */
+.crumbs button.crumb { height: 22px; padding: 0 5px; background: transparent; color: inherit; font-weight: 450; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crumbs button.crumb:hover { background: var(--ds-bg-subtle-hovered); color: var(--ds-text); }
+.doc-body { flex: 1; display: flex; align-items: flex-start; min-width: 0; }
+.doc-body > .doc-main { align-self: stretch; }
+.doc-outline {
+  position: sticky; top: 56px; flex: none; width: 232px; max-height: calc(100vh - 130px); overflow: auto;
+  display: flex; flex-direction: column; gap: 1px; padding: 16px 12px 24px 8px;
+}
+.doc-outline-title { font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ds-text-subtlest); padding: 0 8px 6px; }
+.doc-outline .muted { padding: 0 8px; font-size: 12px; }
+.doc-outline button {
+  flex: none; display: block; width: 100%; height: 26px; padding: 0 8px; text-align: left; overflow: hidden; text-overflow: ellipsis;
+  background: transparent; color: var(--ds-text-subtlest); font-weight: 450; font-size: 12.5px; border-radius: 6px;
+}
+.doc-outline button[data-level='2'] { padding-left: 20px; }
+.doc-outline button[data-level='3'] { padding-left: 32px; }
+.doc-outline button:hover { background: var(--ds-bg-subtle-hovered); color: var(--ds-text); }
+.doc-outline button[aria-current] { color: var(--ds-text-selected); background: var(--ds-bg-selected); font-weight: 560; }
+.doc-editor .ProseMirror :is(h1, h2, h3) { scroll-margin-top: 110px; }
+@media (max-width: 1100px) { .doc-outline { display: none; } }

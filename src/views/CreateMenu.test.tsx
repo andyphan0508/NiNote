@@ -15,6 +15,6 @@ describe('quick create', () => {
 
     render(<CreateMenu />);
     fireEvent.click(screen.getByRole('button', { name: 'Tạo' }));
-    expect(screen.getByRole('menu', { name: 'Tạo mới' }).textContent).toContain('Bảng database⇧⌘N');
+    expect(screen.getByRole('menu', { name: 'Tạo mới' }).textContent).toContain('Bảng databaseCtrl+Shift+N');
   });
 });

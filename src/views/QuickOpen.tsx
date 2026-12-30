@@ -3,11 +3,33 @@ import { api } from '../lib/ipc';
 import { pins } from '../lib/pins';
 import { navigate, useAppState } from '../lib/store';
 import type { SearchHit } from '../lib/types';
-import { Icon } from '../ui';
+import { Icon, type IconName } from '../ui';
+import { getTheme, setTheme } from '../lib/theme';
+import { fold } from '../editor/block/blocks';
+import { tk } from '../lib/tk';
+import { createDatabaseNote, createUntitled } from './Sidebar';
 import { t } from '../lib/i18n';
 import { openSearchHit, Snippet } from './SearchView';
 
 const LIMIT = 12;
+
+const go = (name: 'dashboard' | 'tasks' | 'calendar' | 'graph' | 'projects' | 'collections' | 'backups' | 'settings') => () => navigate({ name });
+const COMMANDS: { id: string; label: string; icon: IconName; run: () => unknown }[] = [
+  { id: 'new', label: tk('Ghi chú mới'), icon: 'plus', run: () => createUntitled() },
+  { id: 'db', label: tk('Bảng database'), icon: 'collection', run: () => createDatabaseNote() },
+  { id: 'home', label: tk('Trang chủ'), icon: 'home', run: go('dashboard') },
+  { id: 'tasks', label: tk('Việc cần làm'), icon: 'tasks', run: go('tasks') },
+  { id: 'calendar', label: tk('Lịch làm việc'), icon: 'calendar', run: go('calendar') },
+  { id: 'graph', label: tk('Đồ thị ghi chú'), icon: 'graph', run: go('graph') },
+  { id: 'projects', label: tk('Dự án'), icon: 'project', run: go('projects') },
+  { id: 'collections', label: tk('Bộ sưu tập'), icon: 'collection', run: go('collections') },
+  { id: 'backups', label: tk('Sao lưu'), icon: 'backup', run: go('backups') },
+  { id: 'settings', label: tk('Cài đặt'), icon: 'sliders', run: go('settings') },
+  { id: 'sidebar', label: tk('Ẩn/hiện thanh bên'), icon: 'sidebar', run: () => setTheme({ sidebarCollapsed: !getTheme().sidebarCollapsed }) },
+  { id: 'theme', label: tk('Đổi chế độ sáng/tối'), icon: 'palette', run: () => setTheme({ mode: document.documentElement.dataset.themeMode === 'dark' || (getTheme().mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'light' : 'dark' }) },
+];
+
+type Row = SearchHit | { kind: 'command'; id: string; title: string; icon: IconName; run: () => unknown; path?: undefined; snippet?: undefined };
 
 export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
   const docsVersion = useAppState((state) => state.docsVersion);
@@ -17,11 +39,17 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<{ query: string; version: number; hits: SearchHit[]; failed?: boolean } | null>(null);
   const [active, setActive] = useState(0);
-  const term = query.trim();
+  // ">" lists commands only; otherwise commands whose name matches follow the notes
+  const commandMode = query.trimStart().startsWith('>');
+  const term = commandMode ? '' : query.trim();
+  const needle = fold(query.replace(/^\s*>/, '')).trim();
+  const commands: Row[] = commandMode || needle
+    ? COMMANDS.filter((c) => fold(t(c.label)).includes(needle)).map((c) => ({ kind: 'command', id: c.id, title: t(c.label), icon: c.icon, run: c.run }))
+    : [];
   const current = result?.query === term && result.version === docsVersion ? result : null;
-  const hits = current?.hits ?? [];
+  const hits: Row[] = commandMode ? commands : [...(current?.hits ?? []), ...commands];
   const selected = hits[Math.min(active, hits.length - 1)];
-  const optionId = (hit: SearchHit) => `${listId}-${hit.kind}-${hit.id}`;
+  const optionId = (hit: Row) => `${listId}-${hit.kind}-${hit.id}`;
 
   useLayoutEffect(() => {
     const node = dialog.current!;
@@ -69,9 +97,10 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
     if (selectedId) document.getElementById(selectedId)?.scrollIntoView?.({ block: 'nearest' });
   }, [selectedId]);
 
-  function open(hit: SearchHit) {
+  function open(hit: Row) {
     onDismiss();
-    openSearchHit(hit);
+    if (hit.kind === 'command') void hit.run();
+    else openSearchHit(hit);
   }
 
   function handleInputKey(e: KeyboardEvent<HTMLInputElement>) {
@@ -119,7 +148,7 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
           />
           <button type="button" className="btn-subtle quick-open-close" onClick={onDismiss} aria-label={t('Đóng')}><kbd>Esc</kbd></button>
         </div>
-        {hits.length > 0 && <p className="quick-open-label" id={`${listId}-label`}>{term ? t('Kết quả') : t('Gần đây')}</p>}
+        {hits.length > 0 && <p className="quick-open-label" id={`${listId}-label`}>{commandMode ? t('Lệnh') : term ? t('Kết quả') : t('Gần đây')}</p>}
         <ul id={listId} role="listbox" aria-labelledby={hits.length ? `${listId}-label` : undefined} hidden={!hits.length} className="quick-open-results">
           {hits.map((hit) => (
             <li
@@ -130,23 +159,24 @@ export default function QuickOpen({ onDismiss }: { onDismiss: () => void }) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => open(hit)}
             >
-              <Icon name={hit.kind === 'doc' ? 'file' : 'tasks'} />
+              <Icon name={hit.kind === 'command' ? hit.icon : hit.kind === 'doc' ? 'file' : 'tasks'} />
               <span className="quick-open-hit">
                 <strong>{hit.title}</strong>
                 {hit.path && <small>{hit.path}</small>}
                 {hit.kind === 'task' && <small>{t('Công việc')}</small>}
+                {hit.kind === 'command' && !commandMode && <small>{t('Lệnh')}</small>}
                 {hit.snippet && <small><Snippet text={hit.snippet} /></small>}
               </span>
             </li>
           ))}
         </ul>
-        {current?.failed && <p className="quick-open-message error" role="alert">{t('Không tải được kết quả. Hãy thử tìm lại.')}</p>}
-        {!current && <p className="quick-open-message" role="status">{t('Đang tải…')}</p>}
-        {current && !current.failed && !hits.length && (
+        {!commandMode && current?.failed && <p className="quick-open-message error" role="alert">{t('Không tải được kết quả. Hãy thử tìm lại.')}</p>}
+        {!commandMode && !current && <p className="quick-open-message" role="status">{t('Đang tải…')}</p>}
+        {(commandMode || (current && !current.failed)) && !hits.length && (
           <p className="quick-open-message" role="status">{term ? t('Không tìm thấy kết quả.') : t('Gõ tên hoặc nội dung ghi chú để tìm.')}</p>
         )}
         <footer className="quick-open-footer">
-          <span><kbd>↑</kbd> <kbd>↓</kbd> {t('Chọn')} <kbd>↵</kbd> {t('Mở')}</span>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> {t('Chọn')} <kbd>↵</kbd> {t('Mở')} · <kbd>&gt;</kbd> {t('Lệnh')}</span>
           <button className="btn-subtle" type="button" onClick={() => { onDismiss(); navigate({ name: 'search', q: term }); }}>{t('Tìm kiếm đầy đủ')}</button>
         </footer>
       </div>

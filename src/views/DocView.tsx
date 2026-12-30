@@ -13,7 +13,8 @@ import DocTasksPanel from './DocTasksPanel';
 import DocBacklinks from './DocBacklinks';
 import DocCode from './DocCode';
 import DocAi from './DocAi';
-import { useTheme } from '../lib/theme';
+import DocOutline from './DocOutline';
+import { setTheme, useTheme } from '../lib/theme';
 import { appendText } from '../lib/ai';
 import { AddProp, blank, PageIcon, PropList } from './DocProps';
 import { freeKey, headOf, parseRange, readFront, setProp, STATUSES, type Prop, type PropValue } from '../lib/props';
@@ -32,6 +33,8 @@ interface Active { saver: Autosaver; editor: EditorHandle; meta: DocMeta; hash: 
 type ToolPanel = 'props' | 'tasks' | 'links' | 'code' | 'ai' | null;
 
 export { fileTitle, retitle } from '../lib/titles';
+
+const OUTLINE_KEY = 'ninote.outline';
 
 /** Anchored popup container that closes cleanly on outside press or Escape without double-toggling its trigger. */
 function ToolPopup({
@@ -173,6 +176,18 @@ function chipSummary(p: Prop): string {
   return p.value || t('Trống');
 }
 
+/** Open the sidebar at a folder of the current note. */
+function revealFolder(path: string) {
+  setTheme({ sidebarCollapsed: false });
+  requestAnimationFrame(() => {
+    const details = document.querySelector<HTMLDetailsElement>(`.sidebar details[data-path="${CSS.escape(path)}"]`);
+    if (!details) return;
+    for (let d: Element | null | undefined = details; d; d = d.parentElement?.closest('details')) (d as HTMLDetailsElement).open = true;
+    details.querySelector('summary')?.focus();
+    details.scrollIntoView?.({ block: 'nearest' });
+  });
+}
+
 export default function DocView({ route, embedded = false }: { route: Extract<Route, { name: 'doc' }>; embedded?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const [meta, setMeta] = useState<DocMeta | null>(null);
@@ -183,6 +198,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
   const [ready, setReady] = useState(false);
   const [head, setHead] = useState(''); // frontmatter block: page icon + properties
   const [panel, setPanel] = useState<ToolPanel>(null);
+  const [outline, setOutline] = useState(() => localStorage.getItem(OUTLINE_KEY) === '1');
   const [projects, setProjects] = useState<Project[]>([]);
   const docsVersion = useAppState((s) => s.docsVersion);
   const front = useMemo(() => readFront(head), [head]);
@@ -398,20 +414,21 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
     <section className={`doc-view${embedded ? ' is-embedded' : ''}`}>
       <div className="doc-topbar">
         <div className="doc-topbar-left">
-          <div className="crumbs">
-            <span>{t('Trang')}</span>
+          <nav className="crumbs" aria-label={t('Vị trí ghi chú')} title={meta?.path}>
+            <button type="button" className="crumb" onClick={() => navigate({ name: 'dashboard' })}>{t('Trang')}</button>
             {folders.map((f, i) => (
               <span key={i} style={{ display: 'contents' }}>
                 <Icon name="chevron" size={12} />
-                <span>{f}</span>
+                <button type="button" className="crumb" onClick={() => revealFolder(folders.slice(0, i + 1).join('/'))}>{f}</button>
               </span>
             ))}
-          </div>
-          {meta && (
-            <span className="doc-topbar-path" title={meta.path}>
-              <span className="doc-path">{meta.path}</span>
-            </span>
-          )}
+            {meta && (
+              <>
+                <Icon name="chevron" size={12} />
+                <span className="doc-path">{meta.path.split('/').pop()}</span>
+              </>
+            )}
+          </nav>
         </div>
 
         <div className="doc-topbar-actions">
@@ -557,6 +574,18 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
             </ToolPopup>
           )}
 
+          {ready && !embedded && (
+            <button
+              type="button"
+              className={`doc-tool-btn${outline ? ' is-open' : ''}`}
+              aria-pressed={outline}
+              onClick={() => { localStorage.setItem(OUTLINE_KEY, outline ? '0' : '1'); setOutline(!outline); }}
+            >
+              <Icon name="outline" size={14} />
+              <span>{t('Mục lục')}</span>
+            </button>
+          )}
+
           {meta && (
             <button
               type="button"
@@ -571,6 +600,7 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
         </div>
       </div>
 
+      <div className="doc-body">
       <div className="doc-main">
         <header className="doc-head">
           {ready && (
@@ -623,6 +653,8 @@ export default function DocView({ route, embedded = false }: { route: Extract<Ro
           </div>
         )}
         <div ref={host} className="doc-editor" aria-label={t('Trình soạn thảo')} />
+      </div>
+      {outline && ready && !embedded && <DocOutline key={route.id} host={host} />}
       </div>
     </section>
   );
