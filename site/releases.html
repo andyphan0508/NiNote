@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeckNote — release notes</title>
+<meta name="description" content="DeckNote: local-first Markdown notes for developers.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><img src="logo.svg" alt="DeckNote" width="28" height="28"><span>DeckNote</span></a>
+<nav>
+<a href="./#download"><span data-l="vi">Tải về</span><span data-l="en">Download</span></a>
+<a href="releases.html"><span data-l="vi">Bản phát hành</span><span data-l="en">Releases</span></a>
+<a href="https://github.com/andyphan0508/NiNote">GitHub</a>
+</nav>
+<button type="button" class="lang" aria-label="Language">VI / EN</button>
+</div></header>
+<main class="wrap">
+<div class="hero"><h1><span data-l="vi">Bản phát hành</span><span data-l="en">Release notes</span></h1></div>
+<div id="releases"><p class="caption"><span data-l="vi">Xem trên</span><span data-l="en">Read them on</span> <a href="https://github.com/andyphan0508/NiNote/releases">GitHub Releases</a>.</p></div>
+</main>
+<footer><div class="wrap">DeckNote · <a href="https://github.com/andyphan0508/NiNote/blob/main/LICENSE">AGPL-3.0</a></div></footer>
+<script type="module">
+const root = document.documentElement;
+const setLang = (l) => { root.lang = l; localStorage.setItem('lang', l); };
+setLang(localStorage.getItem('lang') || (navigator.language.startsWith('vi') ? 'vi' : 'en'));
+document.querySelector('.lang').onclick = () => setLang(root.lang === 'vi' ? 'en' : 'vi');
+import { fetchReleases, installers, renderNotes } from './releases.js';
+fetchReleases().then((releases) => {
+  if (!releases.length) return;
+  const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  document.querySelector('#releases').replaceChildren(...releases.map((r) => {
+    const article = el('article', { className: 'release', id: r.tag_name });
+    const title = el('h2');
+    title.append(el('a', { href: '#' + r.tag_name, textContent: r.name || r.tag_name }));
+    const date = el('time', { dateTime: r.published_at, textContent: new Date(r.published_at).toLocaleDateString(document.documentElement.lang) });
+    const body = renderNotes(r.body || '');
+    body.className = 'body';
+    const files = el('ul', { className: 'files' });
+    for (const f of installers(r)) {
+      const li = el('li');
+      li.append(el('a', { href: f.url, textContent: `↓ ${f.label} · ${f.mb} MB` }));
+      files.append(li);
+    }
+    article.append(title, date, body, files);
+    return article;
+  }));
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(() => {});
+</script>
+</body>
+</html>

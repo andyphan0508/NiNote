@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "decknote"
-version = "0.1.0-a"
+version = "0.2.0"
 dependencies = [
  "ninote_core",
  "serde",
@@ -2325,7 +2325,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "ninote_core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "notify-debouncer-mini",
  "rusqlite",

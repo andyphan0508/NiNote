@@ -20,16 +20,16 @@ DeckNote is a desktop notes app. Every note is a plain `.md` file in a folder yo
 - Autosave, external-change conflict detection, draft recovery, backup and restore.
 - English and Vietnamese interface.
 
-### On `main`, not yet in a release
+### New in 0.2.0
 
 - Link a source folder to a note and get the frontend and backend files that match it, then copy a ready prompt for Claude Code or Codex.
 - Summarize and continue notes with a model running on your computer or LAN (off by default).
 
 ## Download
 
-Installers for 0.1a (published under the old name, NiNote) are on [GitHub Releases](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a): `.dmg` (macOS), `.exe` (Windows), `.deb` / `.rpm` (Linux).
+Installers are on the [DeckNote website](https://andyphan0508.github.io/NiNote/) and [GitHub Releases](https://github.com/andyphan0508/NiNote/releases): `.dmg` (macOS, Apple silicon), `.exe` (Windows), `.deb` / `.rpm` (Linux).
 
-The 0.1a macOS build is not signed. If macOS refuses to open it, run `xattr -cr /Applications/NiNote.app`.
+The macOS build is not signed. If macOS refuses to open it, run `xattr -cr /Applications/DeckNote.app`.
 
 ## Build from source
 

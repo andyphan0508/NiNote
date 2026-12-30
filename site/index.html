@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeckNote — local-first notes for developers</title>
+<meta name="description" content="DeckNote: local-first Markdown notes for developers.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><img src="logo.svg" alt="DeckNote" width="28" height="28"><span>DeckNote</span></a>
+<nav>
+<a href="./#download"><span data-l="vi">Tải về</span><span data-l="en">Download</span></a>
+<a href="releases.html"><span data-l="vi">Bản phát hành</span><span data-l="en">Releases</span></a>
+<a href="https://github.com/andyphan0508/NiNote">GitHub</a>
+</nav>
+<button type="button" class="lang" aria-label="Language">VI / EN</button>
+</div></header>
+<main class="wrap">
+<div class="hero">
+<h1><span data-l="vi">Ghi chú nằm cạnh code, trên máy của bạn.</span><span data-l="en">Notes next to your code, on your machine.</span></h1>
+<p class="lead"><span data-l="vi">Mỗi ghi chú là một file Markdown trong thư mục bạn chọn. Không cần tài khoản, không cần cloud.</span><span data-l="en">Every note is a Markdown file in a folder you choose. No account, no cloud.</span></p>
+<div class="actions"><a class="btn" href="#download"><span data-l="vi">Tải DeckNote</span><span data-l="en">Get DeckNote</span></a><a class="btn alt" href="releases.html"><span data-l="vi">Xem có gì mới</span><span data-l="en">See what’s new</span></a></div>
+</div>
+<img class="shot" src="screenshot.jpg" width="1280" height="800" alt="DeckNote">
+<p class="caption"><span data-l="vi">Giao diện của bản đang phát triển.</span><span data-l="en">Interface of the version in development.</span></p>
+<section>
+<h2><span data-l="vi">Đủ cho công việc hằng ngày</span><span data-l="en">Enough for daily work</span></h2>
+<div class="grid">
+<div class="card"><h3><span data-l="vi">Soạn thảo theo khối</span><span data-l="en">Block editor</span></h3><p><span data-l="vi">Lệnh /, liên kết [[ ]] và backlink, chuyển sang Markdown thô bất cứ lúc nào.</span><span data-l="en">/ commands, [[ ]] links and backlinks, with a raw Markdown mode.</span></p></div>
+<div class="card"><h3><span data-l="vi">Tìm kiếm nhanh</span><span data-l="en">Fast search</span></h3><p><span data-l="vi">Tìm toàn văn, gõ tiếng Việt có dấu hay không dấu đều được.</span><span data-l="en">Full-text search, Vietnamese with or without diacritics.</span></p></div>
+<div class="card"><h3><span data-l="vi">Tổ chức công việc</span><span data-l="en">Organize work</span></h3><p><span data-l="vi">Bảng, công việc, dự án, lịch và đồ thị ghi chú.</span><span data-l="en">Tables, tasks, projects, a calendar and a note graph.</span></p></div>
+<div class="card"><h3><span data-l="vi">Không mất chữ</span><span data-l="en">Nothing lost</span></h3><p><span data-l="vi">Tự lưu, phát hiện thay đổi bên ngoài, khôi phục bản nháp và sao lưu.</span><span data-l="en">Autosave, external-change detection, draft recovery and backups.</span></p></div>
+</div>
+</section>
+<section id="download">
+<h2><span data-l="vi">Tải về</span><span data-l="en">Download</span> <small class="tag" id="version"></small></h2>
+<div class="grid" id="downloads"><p><span data-l="vi">Tải trực tiếp từ</span><span data-l="en">Download from</span> <a href="https://github.com/andyphan0508/NiNote/releases">GitHub Releases</a>.</p></div>
+<p class="caption"><span data-l="vi">Bản chưa được ký số: macOS và Windows sẽ cảnh báo khi mở lần đầu. macOS chỉ có bản cho chip Apple.</span><span data-l="en">Builds are not code-signed yet, so macOS and Windows warn on first launch. The macOS build is for Apple silicon only.</span></p>
+</section>
+</main>
+<footer><div class="wrap">DeckNote · <a href="https://github.com/andyphan0508/NiNote/blob/main/LICENSE">AGPL-3.0</a></div></footer>
+<script type="module">
+const root = document.documentElement;
+const setLang = (l) => { root.lang = l; localStorage.setItem('lang', l); };
+setLang(localStorage.getItem('lang') || (navigator.language.startsWith('vi') ? 'vi' : 'en'));
+document.querySelector('.lang').onclick = () => setLang(root.lang === 'vi' ? 'en' : 'vi');
+import { fetchReleases, installers } from './releases.js';
+fetchReleases().then(([latest]) => {
+  const files = latest ? installers(latest) : [];
+  if (!files.length) return;
+  const ua = navigator.userAgent;
+  const mine = /Mac/.test(ua) ? 'mac' : /Win/.test(ua) ? 'win' : null;
+  document.querySelector('#version').textContent = latest.name || latest.tag_name;
+  document.querySelector('#downloads').replaceChildren(...files.map((f) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (f.id === mine ? ' is-mine' : '');
+    const title = document.createElement('h3');
+    title.textContent = f.label;
+    const size = document.createElement('p');
+    size.textContent = `${f.mb} MB`;
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = f.url;
+    link.textContent = '↓ ' + f.ext;
+    card.append(title, size, link);
+    return card;
+  }));
+}).catch(() => {});
+</script>
+</body>
+</html>

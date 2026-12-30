@@ -75,19 +75,11 @@
 
 ---
 
-## Tải về & Trải nghiệm (Bản thử nghiệm 0.1a)
+## Tải về
 
-Tải trực tiếp bộ cài đặt phù hợp với hệ điều hành của bạn tại trang **[GitHub Releases — NiNote 0.1a (tên cũ)](https://github.com/andyphan0508/NiNote/releases/tag/v0.1a)**:
+Bộ cài có trên [trang DeckNote](https://andyphan0508.github.io/NiNote/) và [GitHub Releases](https://github.com/andyphan0508/NiNote/releases): `.dmg` (macOS, chip Apple), `.exe` (Windows), `.deb` / `.rpm` (Linux).
 
-| Hệ điều hành | Định dạng cài đặt | Ghi chú |
-| --- | --- | --- |
-| **macOS** | `.dmg` | Kéo **NiNote** vào thư mục `Applications` để sử dụng |
-| **Windows** | `.exe` | Chạy file cài đặt trực tiếp (Windows 10 / 11) |
-| **Linux** | `.deb` / `.rpm` | Hỗ trợ Ubuntu / Debian (`.deb`) và Fedora / RHEL (`.rpm`) |
-
-> **Lưu ý khi mở lần đầu trên macOS**: Vì bản `0.1a` chưa ký chứng chỉ Apple Developer, nếu macOS báo không xác minh được nhà phát triển, bạn chuột phải vào `NiNote.app` → chọn **Open (Mở)** → xác nhận **Open**, hoặc chạy `xattr -cr /Applications/NiNote.app` trong Terminal.
-
----
+Bản macOS chưa được ký số. Nếu máy không cho mở, chạy `xattr -cr /Applications/DeckNote.app`.
 
 ## Ủng hộ phát triển DeckNote
 
