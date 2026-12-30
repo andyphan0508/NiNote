@@ -71,7 +71,7 @@ function Updates() {
   };
   return (
     <Section id="updates" title={t('Cập nhật')} icon="recovery">
-      <Row title={t('Phiên bản đang dùng')} desc={t('NiNote kiểm tra bản mới trên trang phát hành GitHub; không gửi dữ liệu nào của bạn.')}>
+      <Row title={t('Phiên bản đang dùng')} desc={t('DeckNote kiểm tra bản mới trên trang phát hành GitHub; không gửi dữ liệu nào của bạn.')}>
         <code className="set-ver">{APP_VERSION}</code>
         <button type="button" disabled={busy} onClick={() => void check()}>{busy ? t('Đang kiểm tra…') : t('Kiểm tra cập nhật')}</button>
       </Row>
@@ -132,7 +132,7 @@ function AiSettings() {
 export default function SettingsView() {
   const s = useTheme();
   const [testMsg, setTestMsg] = useState('');
-  const test = async () => setTestMsg((await testNotification()) ? t('Đã gửi. Nếu không thấy, hãy bật thông báo cho NiNote trong Cài đặt hệ thống.') : t('Hệ thống chưa cho phép NiNote gửi thông báo.'));
+  const test = async () => setTestMsg((await testNotification()) ? t('Đã gửi. Nếu không thấy, hãy bật thông báo cho DeckNote trong Cài đặt hệ thống.') : t('Hệ thống chưa cho phép DeckNote gửi thông báo.'));
 
   return (
     <section className="page settings" aria-labelledby="settings-h">
@@ -187,7 +187,7 @@ export default function SettingsView() {
         <fieldset className="set-sub" disabled={!s.remind}>
           <Row title={t('Nhắc trước')}><Seg k="remindAhead" label={t('Nhắc trước')} opts={[[0, t('Chỉ hôm nay')], [1, t('1 ngày')], [3, t('3 ngày')]]} /></Row>
           <Row title={t('Kiểm tra mỗi')}><Seg k="remindEveryMin" label={t('Kiểm tra mỗi')} opts={[[15, t('15 phút')], [30, t('30 phút')], [60, t('1 giờ')]]} /></Row>
-          <Toggle k="osNotify" title={t('Thông báo hệ thống')} desc={t('Hiện banner của macOS / Windows, kể cả khi NiNote đang ở nền.')} />
+          <Toggle k="osNotify" title={t('Thông báo hệ thống')} desc={t('Hiện banner của macOS / Windows, kể cả khi DeckNote đang ở nền.')} />
         </fieldset>
         <Toggle k="syncNotices" title={t('Báo khi file thay đổi trên ổ đĩa')} desc={t('Ví dụ khi đồng bộ bằng iCloud, Dropbox hay git.')} />
         <Row title={t('Thử thông báo hệ thống')}>

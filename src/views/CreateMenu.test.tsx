@@ -10,11 +10,11 @@ describe('quick create', () => {
     mockCommands({ doc_list: () => [{ id: 3, path: 'Dự án/Kế hoạch.md', title: 'Kế hoạch', icon: null, size: 1, mtimeMs: 0 }], doc_create: create });
     setState({ workspace: { root: '/ws', name: 'ws' } as never, route: { name: 'doc', id: 3 } });
     newNoteHere();
-    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7 }));
+    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7, focusTitle: true }));
     expect(create).toHaveBeenCalledWith({ path: 'Dự án/Không tiêu đề.md', content: '' });
 
     render(<CreateMenu />);
     fireEvent.click(screen.getByRole('button', { name: 'Tạo' }));
-    expect(screen.getByRole('menu', { name: 'Tạo mới' }).textContent).toContain('Bảng database⇧⌘N');
+    expect(screen.getByRole('menu', { name: 'Tạo mới' }).textContent).toContain('Bảng databaseCtrl+Shift+N');
   });
 });

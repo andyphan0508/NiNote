@@ -56,7 +56,7 @@ export const BLOCKS: BlockDef[] = [
 
 /** lower-case, no diacritics, so "tieu de" finds "Tiêu đề" */
 export const fold = (s: string) =>
-  s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').toLowerCase(); // i18n-ignore
+  s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd'); // i18n-ignore
 
 export const filterBlocks = (query: string, list: BlockDef[] = BLOCKS) => {
   const q = fold(query).trim();

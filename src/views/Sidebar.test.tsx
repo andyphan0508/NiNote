@@ -7,7 +7,10 @@ import Sidebar from './Sidebar';
 
 const m = (id: number, path: string) => ({ id, path, title: path, size: 0, mtimeMs: 0 });
 
-beforeEach(() => setState({ workspace: { root: '/w', name: 'w' }, route: { name: 'welcome' }, recoveryCount: 0 }));
+beforeEach(() => {
+  localStorage.clear();
+  setState({ workspace: { root: '/w', name: 'w' }, route: { name: 'welcome' }, recoveryCount: 0 });
+});
 
 describe('Sidebar', () => {
   it('nests tree from paths', async () => {
@@ -40,8 +43,8 @@ describe('Sidebar', () => {
       },
     });
     render(<Sidebar />);
-    fireEvent.click(screen.getByText('Note mới'));
-    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7 }));
+    fireEvent.click(screen.getByText('Ghi chú mới'));
+    await waitFor(() => expect(getState().route).toEqual({ name: 'doc', id: 7, focusTitle: true }));
     expect(paths).toEqual(['Không tiêu đề.md', 'Không tiêu đề 2.md']);
   });
 
@@ -67,11 +70,12 @@ describe('Sidebar', () => {
 
   it('switch workspace flushes then closes', async () => {
     const order: string[] = [];
-    registerFlusher(async () => void order.push('flush'));
+    const unregister = registerFlusher(async () => void order.push('flush'));
     mockCommands({ doc_list: () => [], workspace_close: () => void order.push('close') });
     render(<Sidebar />);
-    fireEvent.click(screen.getByText('Đổi workspace'));
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi sổ ghi chú' }));
     await waitFor(() => expect(getState().workspace).toBeNull());
+    unregister();
     expect(order).toEqual(['flush', 'close']);
   });
 
@@ -98,6 +102,8 @@ describe('Sidebar projects & folders', () => {
     const folder = vi.fn();
     mockCommands({ doc_list: () => [], folder_list: () => ['Alpha'], project_list: () => [proj], project_create: create, folder_create: folder });
     render(<Sidebar />);
+    expect(screen.queryByText('Dự án mới')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm vào thư mục' }));
     fireEvent.click(screen.getByText('Dự án mới'));
     fireEvent.change(screen.getByLabelText('Tên dự án'), { target: { value: 'Beta' } });
     fireEvent.click(screen.getByText('Lưu'));
@@ -153,5 +159,35 @@ describe('Sidebar favourites + recents', () => {
     expect(screen.queryByRole('group', { name: 'Yêu thích' })).toBeNull();
     act(() => setState({ workspace: { root: '/other', name: 'o' } }));
     expect(pins('recent')).toEqual([]);
+  });
+});
+
+describe('Sidebar note menu, undo, import', () => {
+  it('right click offers actions; a delete can be undone', async () => {
+    const create = vi.fn((a) => m(9, a.path));
+    mockCommands({ doc_list: () => [m(1, 'a.md')], doc_read: () => ({ meta: m(1, 'a.md'), content: '# a\n', hash: 'h' }), doc_delete: () => {}, doc_create: create });
+    render(<Sidebar />);
+    fireEvent.contextMenu((await screen.findByText('a.md')).closest('.tree-row')!);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Xoá' }));
+    fireEvent.click(screen.getByText('Xác nhận xoá'));
+    fireEvent.click(await screen.findByText('Hoàn tác'));
+    await waitFor(() => expect(create).toHaveBeenCalledWith({ path: 'a.md', content: '# a\n' }));
+  });
+
+  it('import never overwrites and reports unreadable files', async () => {
+    const paths: string[] = [];
+    mockCommands({
+      doc_list: () => [],
+      doc_create: (a) => {
+        if (a.path === 'n.md') throw { code: 'already_exists', message: 'x', diskHash: null };
+        paths.push(a.path);
+        return m(2, a.path);
+      },
+    });
+    render(<Sidebar />);
+    const file = (name: string, bytes: number[]) => ({ name, arrayBuffer: async () => new Uint8Array(bytes).buffer }) as unknown as File;
+    fireEvent.change(screen.getByLabelText('Nhập file .md'), { target: { files: [file('n.md', [104]), file('bad.md', [255, 254])] } });
+    expect(await screen.findByText('Không nhập được: bad.md')).toBeTruthy();
+    expect(paths).toEqual(['n 2.md']);
   });
 });

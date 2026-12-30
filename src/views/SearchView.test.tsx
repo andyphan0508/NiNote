@@ -37,7 +37,7 @@ describe('SearchView', () => {
     fireEvent.click(screen.getByText(/T$/));
     expect(getState().route).toEqual({ name: 'doc', id: 7 });
     fireEvent.click(screen.getByText(/Việc/));
-    expect(getState().route).toEqual({ name: 'tasks' });
+    expect(getState().route).toEqual({ name: 'tasks', taskId: 2 });
   });
 
   it('empty query makes no call; error is shown', async () => {

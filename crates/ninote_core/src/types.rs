@@ -74,6 +74,7 @@ pub struct SearchHit {
     pub id: i64,
     pub title: String,
     pub snippet: String, // marker \u{2}..\u{3}
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

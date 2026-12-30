@@ -7,6 +7,12 @@ pub struct Workspace {
     pub(crate) conn: rusqlite::Connection,
 }
 
+/// Inspect the selected local folder without initializing it.
+pub fn markdown_count(root: &Path) -> Result<usize> {
+    let root = root.canonicalize()?;
+    Ok(crate::fsio::walk(&root, true)?.len())
+}
+
 fn ensure_dirs(root: &Path) -> Result<()> {
     for d in [TMP_DIR, RECOVERY_DIR, BACKUPS_DIR, TRASH_DIR] {
         std::fs::create_dir_all(app_path(root, d))?;
@@ -96,6 +102,16 @@ mod tests {
     use super::*;
     use crate::fsio::APP_DIR;
     use tempfile::TempDir;
+
+    #[test]
+    fn preview_counts_notes_without_initializing_folder() {
+        let d = TempDir::new().unwrap();
+        std::fs::create_dir(d.path().join("nested")).unwrap();
+        std::fs::write(d.path().join("nested/note.MD"), "# Existing note").unwrap();
+        std::fs::write(d.path().join("readme.txt"), "not a note").unwrap();
+        assert_eq!(markdown_count(d.path()).unwrap(), 1);
+        assert!(!d.path().join(APP_DIR).exists());
+    }
 
     #[test]
     fn create_then_open() {

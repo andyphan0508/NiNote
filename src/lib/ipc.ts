@@ -12,6 +12,7 @@ export const api = {
   workspaceClose: () => invoke<void>('workspace_close'),
   workspaceCurrent: () => invoke<WorkspaceInfo | null>('workspace_current'),
   workspaceRecent: () => invoke<RecentWorkspace[]>('workspace_recent'),
+  workspacePreview: (path: string) => invoke<number>('workspace_preview', { path }),
 
   docList: () => invoke<DocMeta[]>('doc_list'),
   docRecent: (limit: number) => invoke<DocCard[]>('doc_recent', { limit }),

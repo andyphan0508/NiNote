@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../lib/ipc';
 import { useAppState, type Route } from '../lib/store';
 import type { DocMeta, Project, Task, TaskStatus, TaskUpdate } from '../lib/types';
@@ -19,6 +19,7 @@ export default function TasksView({ route }: { route: Extract<Route, { name: 'ta
   const [docs, setDocs] = useState<DocMeta[]>([]);
   const [title, setTitle] = useState('');
   const [editing, setEditing] = useState<Task | null>(null);
+  const requestedTask = useRef(route.taskId);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => setProjectId(route.projectId), [route.projectId]);
@@ -34,6 +35,13 @@ export default function TasksView({ route }: { route: Extract<Route, { name: 'ta
   useEffect(() => {
     void reload();
   }, [reload, docsVersion]);
+  useEffect(() => {
+    const task = tasks.find((item) => item.id === requestedTask.current);
+    if (task) {
+      requestedTask.current = undefined;
+      setEditing(task);
+    }
+  }, [tasks]);
   useEffect(() => {
     api.projectList().then(setProjects, (e) => setError(msg(e)));
     api.docList().then(setDocs, (e) => setError(msg(e)));

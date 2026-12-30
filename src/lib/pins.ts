@@ -8,11 +8,11 @@ import type { DocId } from './types';
  */
 type Kind = 'fav' | 'recent';
 const RECENT_MAX = 6;
-const key = (k: Kind) => `ninote.${k}:${getState().workspace?.root ?? ''}`;
+const key = (k: Kind, root = getState().workspace?.root ?? '') => `ninote.${k}:${root}`;
 
-export function pins(k: Kind): DocId[] {
+export function pins(k: Kind, root?: string): DocId[] {
   try {
-    const v = JSON.parse(localStorage.getItem(key(k)) ?? '[]');
+    const v = JSON.parse(localStorage.getItem(key(k, root)) ?? '[]');
     return Array.isArray(v) ? v.filter((x): x is DocId => Number.isInteger(x)) : [];
   } catch {
     return [];

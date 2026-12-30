@@ -71,12 +71,12 @@ export async function remindDue(now = new Date()): Promise<string | null> {
   const names = fresh.slice(0, 3).map((i) => i.title).join(', ') + (fresh.length > 3 ? '…' : '');
   const text = `${head}: ${names}`;
   notice({ kind: 'remind', text, go: { name: 'dashboard' } });
-  if (toOs) await osNotify(`NiNote · ${t('Nhắc hạn')}`, text);
+  if (toOs) await osNotify(`DeckNote · ${t('Nhắc hạn')}`, text);
   return text;
 }
 
-/** Settings → "Gửi thử": true when the system let NiNote post (the banner itself is up to the OS settings). */
-export const testNotification = () => osNotify('NiNote', t('Thông báo thử: NiNote sẽ nhắc hạn như thế này.'));
+/** Settings → "Gửi thử": true when the system let DeckNote post (the banner itself is up to the OS settings). */
+export const testNotification = () => osNotify('DeckNote', t('Thông báo thử: DeckNote sẽ nhắc hạn như thế này.'));
 
 async function osNotify(title: string, body: string): Promise<boolean> {
   try {

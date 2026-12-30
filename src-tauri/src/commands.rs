@@ -29,6 +29,11 @@ pub async fn workspace_recent(app: AppHandle) -> R<Vec<RecentWorkspace>> {
 }
 
 #[tauri::command]
+pub async fn workspace_preview(path: String) -> R<usize> {
+    workspace::markdown_count(Path::new(&path))
+}
+
+#[tauri::command]
 pub async fn doc_list(state: St<'_>) -> R<Vec<DocMeta>> {
     state.with_ws(|w| w.doc_list())
 }
