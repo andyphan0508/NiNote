@@ -14,7 +14,7 @@
 <nav>
 <a href="./#download"><span data-l="vi">Tải về</span><span data-l="en">Download</span></a>
 <a href="releases.html"><span data-l="vi">Bản phát hành</span><span data-l="en">Releases</span></a>
-<a href="https://github.com/andyphan0508/NiNote">GitHub</a>
+<a href="#support"><span data-l="vi">Ủng hộ</span><span data-l="en">Support</span></a>
 </nav>
 <button type="button" class="lang" aria-label="Language">VI / EN</button>
 </div></header>
@@ -38,17 +38,40 @@
 <section id="download">
 <h2><span data-l="vi">Tải về</span><span data-l="en">Download</span> <small class="tag" id="version"></small></h2>
 <div class="grid" id="downloads"><p><span data-l="vi">Tải trực tiếp từ</span><span data-l="en">Download from</span> <a href="https://github.com/andyphan0508/NiNote/releases">GitHub Releases</a>.</p></div>
-<p class="caption"><span data-l="vi">Bản chưa được ký số: macOS và Windows sẽ cảnh báo khi mở lần đầu. macOS chỉ có bản cho chip Apple.</span><span data-l="en">Builds are not code-signed yet, so macOS and Windows warn on first launch. The macOS build is for Apple silicon only.</span></p>
+<p class="caption"><span data-l="vi">Bản macOS 0.2.0 có lỗi chữ ký ứng dụng và macOS có thể báo “bị hỏng”. Bản macOS dành cho chip Apple.</span><span data-l="en">The macOS 0.2.0 app has a bundle signature error and macOS may report it as damaged. The macOS build is for Apple silicon.</span></p>
+</section>
+<section id="support">
+<h2><span data-l="vi">Ủng hộ DeckNote</span><span data-l="en">Support DeckNote</span></h2>
+<div class="card support-card">
+<img src="support-qr.png" width="586" height="586" loading="lazy" alt="MB Bank VietQR">
+<div>
+<h3><span data-l="vi">Mời một ly cà phê</span><span data-l="en">Buy me a coffee</span></h3>
+<p><span data-l="vi">Khoản ủng hộ tự nguyện giúp duy trì DeckNote và phát triển các bản cập nhật. Quét VietQR bằng ứng dụng ngân hàng hoặc dùng số tài khoản bên dưới.</span><span data-l="en">Your optional contribution helps maintain DeckNote and fund updates. Scan the VietQR code with a banking app or use the account number below.</span></p>
+<p class="support-account"><strong>MB Bank</strong> <code id="support-account">0909679250</code></p>
+<button class="btn alt" type="button" id="copy-account"><span data-l="vi">Sao chép số tài khoản</span><span data-l="en">Copy account number</span></button>
+<p id="copy-status" role="status"></p>
+</div>
+</div>
+<p class="support-feedback"><a href="https://github.com/andyphan0508/NiNote/issues"><span data-l="vi">Báo lỗi hoặc gửi góp ý trên GitHub</span><span data-l="en">Report an issue or share feedback on GitHub</span></a></p>
 </section>
 </main>
 <footer><div class="wrap">DeckNote · <a href="https://github.com/andyphan0508/NiNote/blob/main/LICENSE">AGPL-3.0</a></div></footer>
-<script type="module">
+<script>
 const root = document.documentElement;
 const setLang = (l) => { root.lang = l; localStorage.setItem('lang', l); };
 setLang(localStorage.getItem('lang') || (navigator.language.startsWith('vi') ? 'vi' : 'en'));
 document.querySelector('.lang').onclick = () => setLang(root.lang === 'vi' ? 'en' : 'vi');
-import { fetchReleases, installers } from './releases.js';
-fetchReleases().then(([latest]) => {
+document.querySelector('#copy-account').onclick = async () => {
+  const status = document.querySelector('#copy-status');
+  try {
+    await navigator.clipboard.writeText(document.querySelector('#support-account').textContent);
+    status.textContent = root.lang === 'vi' ? 'Đã sao chép.' : 'Copied.';
+  } catch {
+    status.textContent = root.lang === 'vi' ? 'Hãy chọn số tài khoản để sao chép.' : 'Select the account number to copy it.';
+  }
+};
+if (location.protocol !== 'file:') import('./releases.js').then(async ({ fetchReleases, installers }) => {
+  const [latest] = await fetchReleases();
   const files = latest ? installers(latest) : [];
   if (!files.length) return;
   const ua = navigator.userAgent;

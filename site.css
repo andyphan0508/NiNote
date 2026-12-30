@@ -39,3 +39,13 @@ section { padding: 72px 0 0; }
 .files a:hover { background: var(--wash); }
 footer { border-top: 1px solid var(--line); margin-top: 96px; padding: 32px 0; font-size: 14px; color: var(--soft); }
 @media (max-width: 560px) { header .wrap { gap: 12px; } header nav { gap: 12px; } .brand span { display: none; } .hero { padding-top: 48px; } }
+#support { scroll-margin-top: 60px; }
+.support-card { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.support-card img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.support-card .support-account { margin-top: 12px; color: var(--ink); }
+.support-card [role=status] { margin-top: 6px; }
+.support-feedback { margin-top: 15px; }
+@media (max-width: 560px) {
+  .support-card { grid-template-columns: 1fr; }
+  .support-card img { max-width: 176px; }
+}
