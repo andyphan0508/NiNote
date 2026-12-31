@@ -4,41 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DeckNote — local-first notes for developers</title>
-<meta name="description" content="DeckNote: local-first Markdown notes for developers.">
+<meta name="description" content="Write, find and organize your Markdown notes offline. DeckNote keeps your notes in a folder you choose.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><div class="wrap">
-<a class="brand" href="./"><img src="logo.svg" alt="DeckNote" width="28" height="28"><span>DeckNote</span></a>
+<a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28"><span>DeckNote</span></a>
 <nav>
-<a href="./#download"><span data-l="vi">Tải về</span><span data-l="en">Download</span></a>
+<a href="#workflow"><span data-l="vi">Cách dùng</span><span data-l="en">Workflow</span></a>
 <a href="releases.html"><span data-l="vi">Bản phát hành</span><span data-l="en">Releases</span></a>
 <a href="#support"><span data-l="vi">Ủng hộ</span><span data-l="en">Support</span></a>
 </nav>
-<button type="button" class="lang" aria-label="Language">VI / EN</button>
+<button type="button" class="lang" aria-label="Switch language / Đổi ngôn ngữ">VI / EN</button>
+<a class="btn header-download" href="#download"><span data-l="vi">Tải về</span><span data-l="en">Download</span></a>
 </div></header>
 <main class="wrap">
-<div class="hero">
-<h1><span data-l="vi">Ghi chú nằm cạnh code, trên máy của bạn.</span><span data-l="en">Notes next to your code, on your machine.</span></h1>
-<p class="lead"><span data-l="vi">Mỗi ghi chú là một file Markdown trong thư mục bạn chọn. Không cần tài khoản, không cần cloud.</span><span data-l="en">Every note is a Markdown file in a folder you choose. No account, no cloud.</span></p>
-<div class="actions"><a class="btn" href="#download"><span data-l="vi">Tải DeckNote</span><span data-l="en">Get DeckNote</span></a><a class="btn alt" href="releases.html"><span data-l="vi">Xem có gì mới</span><span data-l="en">See what’s new</span></a></div>
-</div>
-<img class="shot" src="screenshot.jpg" width="1280" height="800" alt="DeckNote">
-<p class="caption"><span data-l="vi">Giao diện của bản đang phát triển.</span><span data-l="en">Interface of the version in development.</span></p>
-<section>
-<h2><span data-l="vi">Đủ cho công việc hằng ngày</span><span data-l="en">Enough for daily work</span></h2>
-<div class="grid">
-<div class="card"><h3><span data-l="vi">Soạn thảo theo khối</span><span data-l="en">Block editor</span></h3><p><span data-l="vi">Lệnh /, liên kết [[ ]] và backlink, chuyển sang Markdown thô bất cứ lúc nào.</span><span data-l="en">/ commands, [[ ]] links and backlinks, with a raw Markdown mode.</span></p></div>
-<div class="card"><h3><span data-l="vi">Tìm kiếm nhanh</span><span data-l="en">Fast search</span></h3><p><span data-l="vi">Tìm toàn văn, gõ tiếng Việt có dấu hay không dấu đều được.</span><span data-l="en">Full-text search, Vietnamese with or without diacritics.</span></p></div>
-<div class="card"><h3><span data-l="vi">Tổ chức công việc</span><span data-l="en">Organize work</span></h3><p><span data-l="vi">Bảng, công việc, dự án, lịch và đồ thị ghi chú.</span><span data-l="en">Tables, tasks, projects, a calendar and a note graph.</span></p></div>
-<div class="card"><h3><span data-l="vi">Không mất chữ</span><span data-l="en">Nothing lost</span></h3><p><span data-l="vi">Tự lưu, phát hiện thay đổi bên ngoài, khôi phục bản nháp và sao lưu.</span><span data-l="en">Autosave, external-change detection, draft recovery and backups.</span></p></div>
-</div>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">MARKDOWN · LOCAL-FIRST</p>
+    <h1 id="hero-title"><span data-l="vi">Ghi chú ngay trên máy <em>của bạn.</em></span><span data-l="en">Notes that stay <em>with you.</em></span></h1>
+    <p class="lead"><span data-l="vi">DeckNote giúp bạn viết, tìm lại và sắp xếp ghi chú. Mỗi trang là một tệp Markdown trong thư mục bạn chọn, mở được kể cả khi mất mạng.</span><span data-l="en">Write, find and organize your notes with DeckNote. Every page is a Markdown file in a folder you choose, ready to open offline.</span></p>
+    <div class="actions">
+      <a class="btn" href="#download"><span data-l="vi">Tải DeckNote</span><span data-l="en">Download DeckNote</span> <span aria-hidden="true">↓</span></a>
+      <a class="btn alt" href="#workflow"><span data-l="vi">Xem cách dùng</span><span data-l="en">See how it works</span></a>
+    </div>
+  </div>
+  <figure class="hero-product">
+    <img class="shot" src="screenshot.jpg" width="1280" height="800" fetchpriority="high" alt="DeckNote hiển thị cây thư mục và một ghi chú kiến trúc có checklist">
+    <figcaption><span data-l="vi">Trình soạn thảo DeckNote</span><span data-l="en">The DeckNote editor</span></figcaption>
+  </figure>
 </section>
-<section id="download">
+
+<section id="workflow" class="workflow">
+  <div class="section-heading">
+    <h2><span data-l="vi">Từ ý tưởng đến công việc</span><span data-l="en">From an idea to a plan</span></h2>
+    <p><span data-l="vi">Ghi lại một quyết định, tìm nó khi cần, rồi theo dõi những việc phát sinh.</span><span data-l="en">Capture a decision, find it when you need it, and keep track of what follows.</span></p>
+  </div>
+  <div class="feature-grid">
+    <article class="feature feature-write">
+      <h3><span data-l="vi">Viết theo cách của bạn</span><span data-l="en">Write your way</span></h3>
+      <p><span data-l="vi">Dùng lệnh <kbd>/</kbd> để chèn khối hoặc chuyển sang sửa Markdown nguồn.</span><span data-l="en">Insert blocks with <kbd>/</kbd> or switch to the Markdown source.</span></p>
+      <div class="feature-preview command-preview" aria-hidden="true"><code>/</code><span><span data-l="vi">Tiêu đề</span><span data-l="en">Heading</span></span><span>Checklist</span></div>
+    </article>
+    <article class="feature feature-find">
+      <h3><span data-l="vi">Tìm lại trong vài phím</span><span data-l="en">Find it in a few keystrokes</span></h3>
+      <p><span data-l="vi">Mở nhanh để tìm tiêu đề hoặc nội dung, kể cả khi gõ tiếng Việt không dấu.</span><span data-l="en">Use Quick Open to search titles or content, including Vietnamese without diacritics.</span></p>
+      <div class="feature-preview search-preview" aria-hidden="true"><code>⌘ / Ctrl + P</code><span><span data-l="vi">kiến trúc</span><span data-l="en">architecture</span></span></div>
+    </article>
+    <article class="feature feature-organize">
+      <h3><span data-l="vi">Theo dõi việc tiếp theo</span><span data-l="en">Track what comes next</span></h3>
+      <p><span data-l="vi">Mở ghi chú trong bảng, sắp xếp công việc trên Kanban và xem hạn trên lịch.</span><span data-l="en">Open notes from a table, organize work on a board and see deadlines on the calendar.</span></p>
+      <div class="feature-preview board-preview" aria-hidden="true"><span><span data-l="vi">Đang làm</span><span data-l="en">In progress</span></span><span><span data-l="vi">Đã xong</span><span data-l="en">Done</span></span></div>
+    </article>
+  </div>
+</section>
+
+<section class="markdown-feature" aria-labelledby="markdown-title">
+  <div>
+    <p class="eyebrow">LOCAL-FIRST</p>
+    <h2 id="markdown-title"><span data-l="vi">Ghi chú là tệp của bạn</span><span data-l="en">Your notes are your files</span></h2>
+    <p><span data-l="vi">Mở thư mục Markdown bạn đang dùng, chỉnh sửa trực tiếp trong DeckNote và đưa tệp sang trình soạn thảo khác khi cần.</span><span data-l="en">Open a Markdown folder you already use, edit it in DeckNote and take the files to another editor whenever you need.</span></p>
+    <ul class="feature-list">
+      <li><span data-l="vi">Viết và tìm khi offline</span><span data-l="en">Write and search offline</span></li>
+      <li><span data-l="vi">Tự lưu, khôi phục bản nháp và sao lưu</span><span data-l="en">Autosave, draft recovery and backups</span></li>
+    </ul>
+  </div>
+  <div class="markdown-demo">
+    <div class="demo-head">
+      <code>meeting.md</code>
+      <button id="source-toggle" aria-pressed="false" aria-controls="markdown-preview markdown-source" type="button" hidden>Markdown</button>
+    </div>
+    <div id="markdown-preview">
+      <h3><span data-l="vi">Kế hoạch phát hành</span><span data-l="en">Release plan</span></h3>
+      <ul class="demo-checklist">
+        <li><span aria-hidden="true">☑</span> <span data-l="vi">Viết ghi chú phát hành</span><span data-l="en">Write the release notes</span></li>
+        <li><span aria-hidden="true">☐</span> <span data-l="vi">Kiểm tra bản cài</span><span data-l="en">Verify the installer</span></li>
+      </ul>
+    </div>
+    <div id="markdown-source" hidden>
+      <pre data-l="vi"><code># Kế hoạch phát hành
+
+- [x] Viết ghi chú phát hành
+- [ ] Kiểm tra bản cài</code></pre>
+      <pre data-l="en"><code># Release plan
+
+- [x] Write the release notes
+- [ ] Verify the installer</code></pre>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="download-section">
 <h2><span data-l="vi">Tải về</span><span data-l="en">Download</span> <small class="tag" id="version"></small></h2>
 <div class="grid" id="downloads"><p><span data-l="vi">Tải trực tiếp từ</span><span data-l="en">Download from</span> <a href="https://github.com/andyphan0508/NiNote/releases">GitHub Releases</a>.</p></div>
-<p class="caption"><span data-l="vi">Bản macOS 0.2.0 có lỗi chữ ký ứng dụng và macOS có thể báo “bị hỏng”. Bản thay thế đang chờ ký Developer ID và xác nhận của Apple.</span><span data-l="en">The macOS 0.2.0 app has a bundle signature error and macOS may report it as damaged. A replacement is pending Developer ID signing and Apple notarization.</span></p>
+<p class="download-notice"><span data-l="vi">Bản macOS 0.2.0 có lỗi chữ ký ứng dụng và macOS có thể báo “bị hỏng”. Bản thay thế đang chờ ký Developer ID và xác nhận của Apple.</span><span data-l="en">The macOS 0.2.0 app has a bundle signature error and macOS may report it as damaged. A replacement is pending Developer ID signing and Apple notarization.</span></p>
 </section>
 <section id="support">
 <h2><span data-l="vi">Ủng hộ DeckNote</span><span data-l="en">Support DeckNote</span></h2>
@@ -55,12 +115,28 @@
 <p class="support-feedback"><a href="https://github.com/andyphan0508/NiNote/issues"><span data-l="vi">Báo lỗi hoặc gửi góp ý trên GitHub</span><span data-l="en">Report an issue or share feedback on GitHub</span></a></p>
 </section>
 </main>
-<footer><div class="wrap">DeckNote · <a href="https://github.com/andyphan0508/NiNote/blob/main/LICENSE">AGPL-3.0</a></div></footer>
+<footer><div class="wrap footer-inner"><a class="brand" href="./"><img src="logo.svg" alt="" width="24" height="24"><span>DeckNote</span></a><a href="https://github.com/andyphan0508/NiNote">GitHub</a><a href="https://github.com/andyphan0508/NiNote/blob/main/LICENSE">AGPL-3.0</a></div></footer>
 <script>
 const root = document.documentElement;
-const setLang = (l) => { root.lang = l; localStorage.setItem('lang', l); };
-setLang(localStorage.getItem('lang') || (navigator.language.startsWith('vi') ? 'vi' : 'en'));
+const setLang = (lang) => {
+  root.lang = lang === 'vi' ? 'vi' : 'en';
+  document.querySelector('.shot').alt = root.lang === 'vi'
+    ? 'DeckNote hiển thị cây thư mục và một ghi chú kiến trúc có checklist'
+    : 'DeckNote showing a folder tree and an architecture note with a checklist';
+  try { localStorage.setItem('lang', root.lang); } catch {}
+};
+let savedLang;
+try { savedLang = localStorage.getItem('lang'); } catch {}
+setLang(savedLang || (navigator.language.startsWith('vi') ? 'vi' : 'en'));
 document.querySelector('.lang').onclick = () => setLang(root.lang === 'vi' ? 'en' : 'vi');
+const sourceToggle = document.querySelector('#source-toggle');
+sourceToggle.hidden = false;
+sourceToggle.onclick = () => {
+  const showSource = sourceToggle.getAttribute('aria-pressed') === 'false';
+  sourceToggle.setAttribute('aria-pressed', String(showSource));
+  document.querySelector('#markdown-preview').hidden = showSource;
+  document.querySelector('#markdown-source').hidden = !showSource;
+};
 document.querySelector('#copy-account').onclick = async () => {
   const status = document.querySelector('#copy-status');
   try {
